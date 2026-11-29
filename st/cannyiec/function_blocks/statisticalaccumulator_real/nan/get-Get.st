@@ -7,4 +7,4 @@ END_VAR
 
 (* --- Implementation --- *)
 pReal := ADR(quietNaN);
-NaN := pReal^;
+NaN   := pReal^;

@@ -84,11 +84,11 @@
  **********************************************************************)
 FUNCTION_BLOCK StatisticalAccumulator_LREAL
 VAR
-  n    : UDINT; (* n *)
-  mean : LREAL; (* running mean of x *)
-  m2   : LREAL; (* running sum of squared differences from the mean *)
-  lo   : LREAL; (* minimum of x *)
-  hi   : LREAL; (* maximum of x *)
+	n    : UDINT; (* n *)
+	mean : LREAL; (* running mean of x *)
+	m2   : LREAL; (* running sum of squared differences from the mean *)
+	lo   : LREAL; (* minimum of x *)
+	hi   : LREAL; (* maximum of x *)
 END_VAR
 
 (* --- Implementation --- *)

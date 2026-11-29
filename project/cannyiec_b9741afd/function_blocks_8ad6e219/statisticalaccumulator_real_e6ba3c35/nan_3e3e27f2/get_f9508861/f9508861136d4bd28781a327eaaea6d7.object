@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)pReal := ADR(quietNaN);\nNaN := pReal^;\n",
+                  "TextBlobForSerialisation": "(string)pReal := ADR(quietNaN);\nNaN   := pReal^;\n",
                   "LineInfoPersistence": "(string)f9508861-136d-4bd2-8781-a327eaaea6d7_Impl_LineIds"
                 }
               }

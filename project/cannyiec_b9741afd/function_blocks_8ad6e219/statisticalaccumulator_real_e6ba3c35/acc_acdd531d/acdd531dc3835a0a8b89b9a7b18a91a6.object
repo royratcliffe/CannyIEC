@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Saturate rather than overflow the sample counter. *)\nIF n = 16#FFFF_FFFF THEN\n  RETURN;\nEND_IF;\n\n(* Update the counter, the running mean, the running sum of squared\n   differences from the mean (Welford's online algorithm), and the\n   minimum and maximum values. *)\nn := n + 1;\ndelta := x - mean;\nmean := mean + delta / UDINT_TO_REAL(n);\ndelta2 := x - mean;\nm2 := m2 + delta * delta2;\nIF n = 1 THEN\n  lo := x;\n  hi := x;\nELSE\n  IF x < lo THEN\n    lo := x;\n  END_IF;\n  IF x > hi THEN\n    hi := x;\n  END_IF;\nEND_IF;\n",
+                  "TextBlobForSerialisation": "(string)(* Saturate rather than overflow the sample counter. *)\nIF n = 16#FFFF_FFFF THEN\n\tRETURN;\nEND_IF;\n\n(* Update the counter, the running mean, the running sum of squared\n   differences from the mean (Welford's online algorithm), and the\n   minimum and maximum values. *)\nn      := n + 1;\ndelta  := x - mean;\nmean   := mean + delta / UDINT_TO_REAL(n);\ndelta2 := x - mean;\nm2     := m2 + delta * delta2;\nIF n = 1 THEN\n\tlo := x;\n\thi := x;\nELSE\n\tIF x < lo THEN\n\t\tlo := x;\n\tEND_IF;\n\n\tIF x > hi THEN\n\t\thi := x;\n\tEND_IF;\nEND_IF;\n",
                   "LineInfoPersistence": "(string)acdd531d-c383-5a0a-8b89-b9a7b18a91a6_Impl_LineIds"
                 }
               }
@@ -72,7 +72,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string){attribute 'analysis' := '-40'}\n(***********************************************************************\n *                                       StatisticalAccumulator_REAL.Acc\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Acc(x : REAL)\n *\n **     Description\n *\n *      The Acc method adds a value to the accumulator.\n *\n *      The accumulator saturates when the sample counter reaches the\n *      maximum UDINT value of 4 294 967 295: further samples are\n *      ignored rather than allowed to wrap the counter back to zero\n *      and corrupt the statistics.\n *\n **********************************************************************)\nMETHOD PUBLIC Acc\nVAR_INPUT\n  x : REAL;\nEND_VAR\nVAR\n  delta  : REAL;\n  delta2 : REAL;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string){attribute 'analysis' := '-40'}\n(***********************************************************************\n *                                       StatisticalAccumulator_REAL.Acc\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Acc(x : REAL)\n *\n **     Description\n *\n *      The Acc method adds a value to the accumulator.\n *\n *      The accumulator saturates when the sample counter reaches the\n *      maximum UDINT value of 4 294 967 295: further samples are\n *      ignored rather than allowed to wrap the counter back to zero\n *      and corrupt the statistics.\n *\n **********************************************************************)\nMETHOD PUBLIC Acc\nVAR_INPUT\n\tx : REAL;\nEND_VAR\nVAR\n\tdelta  : REAL;\n\tdelta2 : REAL;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)acdd531d-c383-5a0a-8b89-b9a7b18a91a6_Decl_LineIds"
                 }
               }

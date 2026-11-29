@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)n := 0;\nmean := 0.0;\nm2 := 0.0;\nlo := NaN;\nhi := NaN;\n",
+                  "TextBlobForSerialisation": "(string)n    := 0;\nmean := 0.0;\nm2   := 0.0;\nlo   := NaN;\nhi   := NaN;\n",
                   "LineInfoPersistence": "(string)aeede0ca-f380-58be-b321-9c3ae547f83f_Impl_LineIds"
                 }
               }

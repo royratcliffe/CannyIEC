@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF n < 2 THEN\n  StDev := NaN;\n  RETURN;\nEND_IF;\n\nStDev := SQRT(m2 / (TO_REAL(n) - TO_REAL(1)));\n",
+                  "TextBlobForSerialisation": "(string)IF n < 2 THEN\n\tStDev := NaN;\n\tRETURN;\nEND_IF;\n\nStDev := SQRT(m2 / (TO_REAL(n) - TO_REAL(1)));\n",
                   "LineInfoPersistence": "(string)4b6238e1-60aa-4e0a-99af-38dbbf454810_Impl_LineIds"
                 }
               }

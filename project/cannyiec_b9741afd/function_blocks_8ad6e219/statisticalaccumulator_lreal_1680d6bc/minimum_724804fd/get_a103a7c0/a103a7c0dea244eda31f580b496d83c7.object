@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n  Minimum := NaN;\n  RETURN;\nEND_IF;\n\nMinimum := lo;\n",
+                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n\tMinimum := NaN;\n\tRETURN;\nEND_IF;\n\nMinimum := lo;\n",
                   "LineInfoPersistence": "(string)a103a7c0-dea2-44ed-a31f-580b496d83c7_Impl_LineIds"
                 }
               }

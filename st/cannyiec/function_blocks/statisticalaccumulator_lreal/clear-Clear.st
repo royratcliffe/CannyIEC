@@ -16,8 +16,8 @@
 METHOD PUBLIC Clear
 
 (* --- Implementation --- *)
-n := 0;
+n    := 0;
 mean := 0.0;
-m2 := 0.0;
-lo := NaN;
-hi := NaN;
+m2   := 0.0;
+lo   := NaN;
+hi   := NaN;

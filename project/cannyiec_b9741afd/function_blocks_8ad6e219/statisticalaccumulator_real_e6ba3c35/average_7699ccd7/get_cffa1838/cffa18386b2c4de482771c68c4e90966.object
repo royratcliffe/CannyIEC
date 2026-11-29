@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n  Average := NaN;\n  RETURN;\nEND_IF;\n\nAverage := mean;\n",
+                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n\tAverage := NaN;\n\tRETURN;\nEND_IF;\n\nAverage := mean;\n",
                   "LineInfoPersistence": "(string)cffa1838-6b2c-4de4-8277-1c68c4e90966_Impl_LineIds"
                 }
               }

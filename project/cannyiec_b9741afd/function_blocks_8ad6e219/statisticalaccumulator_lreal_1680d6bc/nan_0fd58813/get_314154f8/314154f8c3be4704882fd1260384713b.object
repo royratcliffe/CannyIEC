@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)pLReal := ADR(quietNaN);\nNaN := pLReal^;\n",
+                  "TextBlobForSerialisation": "(string)pLReal := ADR(quietNaN);\nNaN    := pLReal^;\n",
                   "LineInfoPersistence": "(string)314154f8-c3be-4704-882f-d1260384713b_Impl_LineIds"
                 }
               }
@@ -72,7 +72,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string){attribute 'analysis' := '-19'}\nVAR\n  quietNaN : LWORD := 16#7FF8_0000_0000_0000;\n  pLReal   : POINTER TO LREAL;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string){attribute 'analysis' := '-19'}\nVAR\n\tquietNaN : LWORD := 16#7FF8_0000_0000_0000;\n\tpLReal   : POINTER TO LREAL;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)314154f8-c3be-4704-882f-d1260384713b_Decl_LineIds"
                 }
               }

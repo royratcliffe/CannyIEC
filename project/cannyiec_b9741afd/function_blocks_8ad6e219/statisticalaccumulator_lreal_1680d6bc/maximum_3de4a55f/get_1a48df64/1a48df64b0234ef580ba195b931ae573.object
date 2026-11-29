@@ -60,7 +60,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n  Maximum := NaN;\n  RETURN;\nEND_IF;\n\nMaximum := hi;\n",
+                  "TextBlobForSerialisation": "(string)IF n = 0 THEN\n\tMaximum := NaN;\n\tRETURN;\nEND_IF;\n\nMaximum := hi;\n",
                   "LineInfoPersistence": "(string)1a48df64-b023-4ef5-80ba-195b931ae573_Impl_LineIds"
                 }
               }
