@@ -6,6 +6,6 @@ VAR_INPUT
 END_VAR
 (* --- Implementation --- *)
 GetLibVersion.uiMajor := 0;
-GetLibVersion.uiMinor := 4;
+GetLibVersion.uiMinor := 5;
 GetLibVersion.uiServicePack := 0;
-GetLibVersion.uiPatch := 39;
+GetLibVersion.uiPatch := 0;
