@@ -80,7 +80,7 @@
               }
             }
           },
-          "UniqueIdGenerator": "(string)48",
+          "UniqueIdGenerator": "(string)60",
           "POULevel": {
             "@Type": "8e575c5b:Enum",
             "@Value": "Standard"
