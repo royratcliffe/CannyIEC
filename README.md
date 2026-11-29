@@ -37,6 +37,9 @@ Available blocks include:
   `Energise` and `DeEnergise` to commit or remove a bank's load,
   `BanksForLoad` to find matching banks, and `EnergisingBanks` and
   `EnergisedBanks` to collect banks in each state.
+- **Statistics:** `StatisticalAccumulator_REAL` and
+  `StatisticalAccumulator_LREAL` maintain running statistics without storing
+  the samples.
 
 #### ring_buf
 
@@ -164,6 +167,49 @@ set when the commit reports at least one changed bit. Call
 into a caller-provided array. `BanksForLoad` scans every registered entry and
 counts banks whose set masks are present and whose reset masks are absent in
 the supplied load value.
+
+#### Statistical accumulators
+
+`StatisticalAccumulator_REAL` and `StatisticalAccumulator_LREAL` accept `REAL`
+and `LREAL` samples respectively. Call `Acc(x := sample)` once per sample and
+`Clear()` to reset the accumulator. The `Count` property gives the number of
+currently accumulated samples. `Average`, `Minimum`, `Maximum`, `Sum` and
+`Sum2` provide the mean, extremes, sum and sum of squares. `Variance` is the
+population variance; `StDev` and `StDevP` are the sample and population
+standard deviations respectively.
+
+The accumulators use Welford's online algorithm, requiring constant memory
+without retaining the samples. `Sum` and `Sum2` are derived from the running
+statistics and are approximate. Once `Count` reaches the maximum `UDINT`
+value, further samples are ignored until the count is reduced or reset.
+
+`Rev(x := sample)` removes a previously accumulated value; the caller must
+ensure the value is still included in the accumulated samples. It does not
+recompute the minimum or maximum, so those properties may be invalid after a
+reversal. Clear and re-accumulate the remaining samples if accurate extremes
+are needed.
+
+`Average`, `Variance`, `StDevP`, `Minimum` and `Maximum` return a quiet NaN
+when the accumulator is empty. `StDev` returns NaN with fewer than two samples.
+For example, in a cyclic task, use a one-cycle flag to add each new sample:
+
+```iecst
+VAR
+    stats : StatisticalAccumulator_REAL;
+    newSample : BOOL;
+    sample : REAL;
+    average : REAL;
+    sampleStDev : REAL;
+END_VAR
+
+IF newSample THEN
+    stats.Acc(x := sample);
+END_IF;
+IF stats.Count >= 2 THEN
+    average := stats.Average;
+    sampleStDev := stats.StDev;
+END_IF;
+```
 
 ### Functions (FUNs)
 
