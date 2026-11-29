@@ -1,0 +1,93 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)acdd531d-c383-5a0a-8b89-b9a7b18a91a6",
+          "ParentGuid": "(Guid)e6ba3c35-50e4-5dec-8fac-4549a48f562e",
+          "Name": "(string)Acc",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": [
+              {
+                "@Key": "(Guid)24568a24-c491-472c-a21f-ee5d33859fab",
+                "@Value": {
+                  "@Type": "24568a24",
+                  "@Value": {
+                    "MemoryReserveForOnlineChange": "(int)0",
+                    "ExcludeFromBuild": "(bool)False",
+                    "External": "(bool)False",
+                    "EnableSystemCall": "(bool)False",
+                    "CompilerDefines": "(string)",
+                    "LinkAlways": "(bool)False",
+                    "Undefines": {
+                      "@Type": "[string]",
+                      "@Value": []
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "24568a24": "{24568a24-c491-472c-a21f-ee5d33859fab}",
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "bool": "System.Boolean",
+        "Guid": "System.Guid",
+        "int": "System.Int32",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(* Saturate rather than overflow the sample counter. *)\nIF n = 16#FFFF_FFFF THEN\n\tRETURN;\nEND_IF;\n\n(* Update the counter, the running mean, the running sum of squared\n   differences from the mean (Welford's online algorithm), and the\n   minimum and maximum values. *)\nn      := n + 1;\ndelta  := x - mean;\nmean   := mean + delta / UDINT_TO_REAL(n);\ndelta2 := x - mean;\nm2     := m2 + delta * delta2;\nIF n = 1 THEN\n\tlo := x;\n\thi := x;\nELSE\n\tIF x < lo THEN\n\t\tlo := x;\n\tEND_IF;\n\n\tIF x > hi THEN\n\t\thi := x;\n\tEND_IF;\nEND_IF;\n",
+                  "LineInfoPersistence": "(string)acdd531d-c383-5a0a-8b89-b9a7b18a91a6_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string){attribute 'analysis' := '-40'}\n(***********************************************************************\n *                                       StatisticalAccumulator_REAL.Acc\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Acc(x : REAL)\n *\n **     Description\n *\n *      The Acc method adds a value to the accumulator.\n *\n *      The accumulator saturates when the sample counter reaches the\n *      maximum UDINT value of 4 294 967 295: further samples are\n *      ignored rather than allowed to wrap the counter back to zero\n *      and corrupt the statistics.\n *\n **********************************************************************)\nMETHOD PUBLIC Acc\nVAR_INPUT\n\tx : REAL;\nEND_VAR\nVAR\n\tdelta  : REAL;\n\tdelta2 : REAL;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)acdd531d-c383-5a0a-8b89-b9a7b18a91a6_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

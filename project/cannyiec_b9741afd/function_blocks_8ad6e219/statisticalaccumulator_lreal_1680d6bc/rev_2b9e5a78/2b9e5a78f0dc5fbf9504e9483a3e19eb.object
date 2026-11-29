@@ -1,0 +1,93 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)2b9e5a78-f0dc-5fbf-9504-e9483a3e19eb",
+          "ParentGuid": "(Guid)1680d6bc-19a0-51ab-885d-8c93f698d5ce",
+          "Name": "(string)Rev",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": [
+              {
+                "@Key": "(Guid)24568a24-c491-472c-a21f-ee5d33859fab",
+                "@Value": {
+                  "@Type": "24568a24",
+                  "@Value": {
+                    "MemoryReserveForOnlineChange": "(int)0",
+                    "ExcludeFromBuild": "(bool)False",
+                    "External": "(bool)False",
+                    "EnableSystemCall": "(bool)False",
+                    "CompilerDefines": "(string)",
+                    "LinkAlways": "(bool)False",
+                    "Undefines": {
+                      "@Type": "[string]",
+                      "@Value": []
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "24568a24": "{24568a24-c491-472c-a21f-ee5d33859fab}",
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "bool": "System.Boolean",
+        "Guid": "System.Guid",
+        "int": "System.Int32",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)IF n > 0 THEN\n\tn := n - 1;\n\tIF n = 0 THEN\n\t\tmean := 0.0;\n\t\tm2   := 0.0;\n\tELSE\n\t\t(* Reverse of Welford's update: unwind the running mean, then\n\t\t   remove the value's contribution to the sum of squared\n\t\t   differences.  Clamp at zero against rounding drift. *)\n\t\toldMean := mean;\n\t\tmean    := mean - (x - mean) / UDINT_TO_LREAL(n);\n\t\tm2      := m2 - (x - oldMean) * (x - mean);\n\t\tIF m2 < 0.0 THEN\n\t\t\tm2 := 0.0;\n\t\tEND_IF;\n\tEND_IF;\n\t(* lo and hi are now invalid! *)\nEND_IF;\n",
+                  "LineInfoPersistence": "(string)2b9e5a78-f0dc-5fbf-9504-e9483a3e19eb_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *                                      StatisticalAccumulator_LREAL.Rev\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Rev(x : LREAL)\n *\n **     Description\n *\n *      The Rev method reverses a value out of the accumulator.  This\n *      assumes that the given value has previously been added to the\n *      accumulator with the Acc method.\n *\n *      This method does not modify the minimum and maximum.  The\n *      values returned by Minimum and Maximum are invalid when the Rev\n *      method is used.\n *\n **********************************************************************)\nMETHOD PUBLIC Rev\nVAR_INPUT\n\tx : LREAL;\nEND_VAR\nVAR\n\toldMean : LREAL;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)2b9e5a78-f0dc-5fbf-9504-e9483a3e19eb_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

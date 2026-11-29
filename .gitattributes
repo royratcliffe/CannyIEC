@@ -18,5 +18,6 @@
 # hook writes LF consistently.
 *.object text eol=lf
 
-# Treat PDF files as binaries
+# Treat PDF and PNG files as binaries
 *.pdf -text
+*.png -text
