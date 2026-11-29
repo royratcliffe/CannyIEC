@@ -3,6 +3,8 @@ format:
   gfm:
     from: markdown-smart
     wrap: preserve
+filters:
+  - plantuml-filter.lua
 ---
 
 <!-- README.md is generated from README.qmd; edit the source instead. -->
@@ -70,7 +72,7 @@ deasserted when the start phase ends.
 
 The sequence is:
 
-```plantuml
+```{.plantuml #autostarter-states alt="AutoStarter state transitions"}
 @startuml
 [*] --> Disengaged
 Disengaged --> Engaging : xEngage
@@ -103,7 +105,7 @@ PLC task cycle.
 
 #### LongLoadBank
 
-```plantuml
+```{.plantuml #longloadbank-classes alt="LongLoadBank classes and relationships"}
 @startuml
 skinparam classAttributeIconSize 0
 
