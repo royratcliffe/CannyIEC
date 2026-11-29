@@ -281,12 +281,17 @@ Every Structured Text source under `st/` carries the MIT SPDX identifier
 
 ## README Generation
 
-Edit [README.qmd](README.qmd), then use [Quarto](https://quarto.org/) to
-regenerate the GitHub-flavoured Markdown:
+Edit [README.qmd](README.qmd) or [skin.iuml](skin.iuml), then use
+[Quarto](https://quarto.org/) to regenerate the GitHub-flavoured Markdown and
+PNG diagrams. [PlantUML](https://plantuml.com/), Java and Graphviz must also be
+installed and available on `PATH`:
 
 ```sh
 quarto render README.qmd
 ```
+
+Each `plantuml` code block needs a unique identifier and `alt` text. Include
+`skin.iuml` in each diagram to apply the shared styling.
 
 ## Git Hooks
 
