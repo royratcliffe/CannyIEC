@@ -1,3 +1,7 @@
+
+
+<!-- README.md is generated from README.qmd; edit the source instead. -->
+
 # Canny IEC61131
 
 CODESYS project workspace.
@@ -61,7 +65,7 @@ deasserted when the start phase ends.
 
 The sequence is:
 
-```plantuml
+``` plantuml
 @startuml
 [*] --> Disengaged
 Disengaged --> Engaging : xEngage
@@ -78,7 +82,7 @@ Disengaged : xStart = FALSE
 Call the function block cyclically and use its output to drive the equipment's
 start command:
 
-```iecst
+``` iecst
 fbAutoStarter(
     tEngaging := T#3S,
     tStarting := T#3S,
@@ -94,7 +98,7 @@ PLC task cycle.
 
 #### LongLoadBank
 
-```plantuml
+``` plantuml
 @startuml
 skinparam classAttributeIconSize 0
 
@@ -193,7 +197,7 @@ are needed.
 when the accumulator is empty. `StDev` returns NaN with fewer than two samples.
 For example, in a cyclic task, use a one-cycle flag to add each new sample:
 
-```iecst
+``` iecst
 VAR
     stats : StatisticalAccumulator_REAL;
     newSample : BOOL;
@@ -247,13 +251,13 @@ include the cons-cell limit and nil value.
 The Structured Text under `st/` is kept in sync with the matching CODESYS
 `.object` TextDocument blobs. Extract project sources to `st/` with:
 
-```sh
+``` sh
 python scripts/extract_st.py
 ```
 
 Update the project objects from `st/` with:
 
-```sh
+``` sh
 python scripts/update_st.py --dry-run
 python scripts/update_st.py
 ```
@@ -266,13 +270,22 @@ templates.
 Every Structured Text source under `st/` carries the MIT SPDX identifier
 `SPDX-License-Identifier: MIT`.
 
+## README Generation
+
+Edit [README.qmd](README.qmd), then use [Quarto](https://quarto.org/) to
+regenerate the GitHub-flavoured Markdown:
+
+``` sh
+quarto render README.qmd
+```
+
 ## Git Hooks
 
 This repo ships a tracked pre-commit hook (`scripts/pre-commit`) that
 pretty-prints staged `.object` files, which CODESYS stores as minified JSON.
 Git does not run tracked hooks automatically, so enable it once per clone:
 
-```sh
+``` sh
 git config core.hooksPath scripts
 ```
 
@@ -304,13 +317,13 @@ Run the versioning tests with `python -m unittest discover -s scripts -p "test_*
 
 Preview a release using the version already stored in Project Information:
 
-```sh
+``` sh
 python scripts/create_release.py --dry-run
 ```
 
 Publish it with:
 
-```sh
+``` sh
 python scripts/create_release.py
 ```
 
