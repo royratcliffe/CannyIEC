@@ -1,0 +1,34 @@
+@startuml skin.iuml
+
+' See https://plantuml.com/skinparam for details.
+
+skinparam componentStyle uml1
+skinparam backgroundColor transparent
+skinparam ArrowColor DarkRed
+
+!foreach $element in ["class", "node", "component", "package", "interface", "actor", "participant", "database", "agent", "state", "collections", "object", "note"]
+skinparam $element {
+    BorderColor DarkRed
+    BackgroundColor LightYellow
+}
+!endfor
+
+' Complementary DarkOliveGreen/Honeydew for the remaining element types.
+!foreach $element in ["rectangle", "activity", "activityDiamond", "partition", "usecase", "card", "frame", "folder", "file", "artifact", "cloud", "queue", "stack", "storage", "boundary", "control", "entity"]
+skinparam $element {
+    BorderColor DarkOliveGreen
+    BackgroundColor Honeydew
+}
+!endfor
+
+' Class stereotype spots: (C)lass, (I)nterface, (A)bstract, (E)num.
+skinparam stereotypeCBackgroundColor Honeydew
+skinparam stereotypeIBackgroundColor Honeydew
+skinparam stereotypeABackgroundColor Honeydew
+skinparam stereotypeEBackgroundColor Honeydew
+skinparam stereotypeCBorderColor DarkOliveGreen
+skinparam stereotypeIBorderColor DarkOliveGreen
+skinparam stereotypeABorderColor DarkOliveGreen
+skinparam stereotypeEBorderColor DarkOliveGreen
+
+@enduml
