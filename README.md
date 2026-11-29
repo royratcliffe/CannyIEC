@@ -65,19 +65,7 @@ deasserted when the start phase ends.
 
 The sequence is:
 
-``` plantuml
-@startuml
-[*] --> Disengaged
-Disengaged --> Engaging : xEngage
-Engaging --> Starting : tEngaging elapsed\nand xEngage and not xRunning
-Engaging --> Disengaged : not xEngage or xRunning
-Starting : xStart = TRUE
-Starting --> Engaging : tStarting elapsed\nand xEngage and not xRunning
-Starting --> Disengaged : not xEngage or xRunning
-Starting : xStart = FALSE on exit
-Disengaged : xStart = FALSE
-@enduml
-```
+![AutoStarter state transitions](README_files/mediabag/autostarter-states.png)
 
 Call the function block cyclically and use its output to drive the equipment's
 start command:
@@ -98,56 +86,7 @@ PLC task cycle.
 
 #### LongLoadBank
 
-``` plantuml
-@startuml
-skinparam classAttributeIconSize 0
-
-class LongLoadBank <<FUNCTION_BLOCK>> {
-  +EN : BOOL
-  +ENO : BOOL
-  +Energising : DWORD
-  +Energised : DWORD
-  +LoadForBank(bank : LOAD_BANK, load : LongSetReset) : BOOL
-  +LoadExclusivelyForBank(bank : LOAD_BANK, set_u32 : DWORD) : BOOL
-  +Energise(bank : LOAD_BANK) : BOOL
-  +DeEnergise(bank : LOAD_BANK) : BOOL
-  +BanksForLoad(load : DWORD, banks : ARRAY[*] OF LOAD_BANK) : DINT
-  +EnergisingBanks(banks : ARRAY[*] OF LOAD_BANK) : DINT
-  +EnergisedBanks(banks : ARRAY[*] OF LOAD_BANK) : DINT
-  #FindBank(bank : LOAD_BANK) : CONS_REG
-}
-
-class LongStash {
-  +Committed : DWORD
-  +Committing : DWORD
-  +Stash(load : LongSetReset) : DWORD
-}
-
-class LongBankLoadHeap <<ConsHeap>> {
-  +collect() : CONS_REG
-  +cons(head : CONS_REG, tail : CONS_REG)
-  +rplaca(reg : CONS_REG, value : USINT)
-  +car(reg : CONS_REG) : USINT
-  +cdr(reg : CONS_REG) : CONS_REG
-}
-
-class LongSetReset {
-  +Set_u32 : DWORD
-  +Reset_u32 : DWORD
-}
-
-class LOAD_BANK <<typedef>>
-class CONS_REG <<typedef>>
-
-LongLoadBank *-- LongStash : longStash
-LongLoadBank *-- CONS_REG : head
-LongLoadBank ..> LongBankLoadHeap : bank/load heap
-LongLoadBank ..> LongSetReset : set/reset masks
-LongLoadBank ..> LOAD_BANK : bank identifiers
-LongBankLoadHeap o-- LOAD_BANK : bank
-LongBankLoadHeap o-- LongSetReset : load
-@enduml
-```
+![LongLoadBank classes and relationships](README_files/mediabag/longloadbank-classes.png)
 
 `LongLoadBank` associates each `LOAD_BANK` identifier with a `LongSetReset`
 value. The set and reset masks describe how that bank changes the 32-bit load
@@ -272,12 +211,17 @@ Every Structured Text source under `st/` carries the MIT SPDX identifier
 
 ## README Generation
 
-Edit [README.qmd](README.qmd), then use [Quarto](https://quarto.org/) to
-regenerate the GitHub-flavoured Markdown:
+Edit [README.qmd](README.qmd) or [skin.iuml](skin.iuml), then use
+[Quarto](https://quarto.org/) to regenerate the GitHub-flavoured Markdown and
+PNG diagrams. [PlantUML](https://plantuml.com/), Java and Graphviz must also be
+installed and available on `PATH`:
 
 ``` sh
 quarto render README.qmd
 ```
+
+Each `plantuml` code block needs a unique identifier and `alt` text. Include
+`skin.iuml` in each diagram to apply the shared styling.
 
 ## Git Hooks
 
