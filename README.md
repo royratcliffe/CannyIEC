@@ -38,6 +38,15 @@ Available blocks include:
   `BanksForLoad` to find matching banks, and `EnergisingBanks` and
   `EnergisedBanks` to collect banks in each state.
 
+#### ring_buf
+
+`ring_buf` provides fixed-capacity storage through `put_claim`/`put_ack` and
+`get_claim`/`get_ack` method pairs. Claim methods return a contiguous range and
+its offset. An acknowledgement may be partial: it commits only `ack_size`
+elements and releases the unacknowledged remainder so it can be claimed again.
+An `ack_size` greater than the outstanding claim returns `FALSE` without
+changing the claim.
+
 #### AutoStarter
 
 `AutoStarter` generates a timed start command while an engagement request is
