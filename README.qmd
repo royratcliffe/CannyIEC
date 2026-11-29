@@ -74,6 +74,7 @@ The sequence is:
 
 ```{.plantuml #autostarter-states alt="AutoStarter state transitions"}
 @startuml
+!include skin.iuml
 [*] --> Disengaged
 Disengaged --> Engaging : xEngage
 Engaging --> Starting : tEngaging elapsed\nand xEngage and not xRunning
@@ -107,6 +108,7 @@ PLC task cycle.
 
 ```{.plantuml #longloadbank-classes alt="LongLoadBank classes and relationships"}
 @startuml
+!include skin.iuml
 skinparam classAttributeIconSize 0
 
 class LongLoadBank <<FUNCTION_BLOCK>> {
