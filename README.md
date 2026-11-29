@@ -1,3 +1,7 @@
+
+
+<!-- README.md is generated from README.qmd; edit the source instead. -->
+
 # Canny IEC61131
 
 CODESYS project workspace.
@@ -37,6 +41,9 @@ Available blocks include:
   `Energise` and `DeEnergise` to commit or remove a bank's load,
   `BanksForLoad` to find matching banks, and `EnergisingBanks` and
   `EnergisedBanks` to collect banks in each state.
+- **Statistics:** `StatisticalAccumulator_REAL` and
+  `StatisticalAccumulator_LREAL` maintain running statistics without storing
+  the samples.
 
 #### ring_buf
 
@@ -58,24 +65,12 @@ deasserted when the start phase ends.
 
 The sequence is:
 
-```plantuml
-@startuml
-[*] --> Disengaged
-Disengaged --> Engaging : xEngage
-Engaging --> Starting : tEngaging elapsed\nand xEngage and not xRunning
-Engaging --> Disengaged : not xEngage or xRunning
-Starting : xStart = TRUE
-Starting --> Engaging : tStarting elapsed\nand xEngage and not xRunning
-Starting --> Disengaged : not xEngage or xRunning
-Starting : xStart = FALSE on exit
-Disengaged : xStart = FALSE
-@enduml
-```
+![AutoStarter state transitions](README_files/mediabag/autostarter-states.png)
 
 Call the function block cyclically and use its output to drive the equipment's
 start command:
 
-```iecst
+``` iecst
 fbAutoStarter(
     tEngaging := T#3S,
     tStarting := T#3S,
@@ -91,56 +86,7 @@ PLC task cycle.
 
 #### LongLoadBank
 
-```plantuml
-@startuml
-skinparam classAttributeIconSize 0
-
-class LongLoadBank <<FUNCTION_BLOCK>> {
-  +EN : BOOL
-  +ENO : BOOL
-  +Energising : DWORD
-  +Energised : DWORD
-  +LoadForBank(bank : LOAD_BANK, load : LongSetReset) : BOOL
-  +LoadExclusivelyForBank(bank : LOAD_BANK, set_u32 : DWORD) : BOOL
-  +Energise(bank : LOAD_BANK) : BOOL
-  +DeEnergise(bank : LOAD_BANK) : BOOL
-  +BanksForLoad(load : DWORD, banks : ARRAY[*] OF LOAD_BANK) : DINT
-  +EnergisingBanks(banks : ARRAY[*] OF LOAD_BANK) : DINT
-  +EnergisedBanks(banks : ARRAY[*] OF LOAD_BANK) : DINT
-  #FindBank(bank : LOAD_BANK) : CONS_REG
-}
-
-class LongStash {
-  +Committed : DWORD
-  +Committing : DWORD
-  +Stash(load : LongSetReset) : DWORD
-}
-
-class LongBankLoadHeap <<ConsHeap>> {
-  +collect() : CONS_REG
-  +cons(head : CONS_REG, tail : CONS_REG)
-  +rplaca(reg : CONS_REG, value : USINT)
-  +car(reg : CONS_REG) : USINT
-  +cdr(reg : CONS_REG) : CONS_REG
-}
-
-class LongSetReset {
-  +Set_u32 : DWORD
-  +Reset_u32 : DWORD
-}
-
-class LOAD_BANK <<typedef>>
-class CONS_REG <<typedef>>
-
-LongLoadBank *-- LongStash : longStash
-LongLoadBank *-- CONS_REG : head
-LongLoadBank ..> LongBankLoadHeap : bank/load heap
-LongLoadBank ..> LongSetReset : set/reset masks
-LongLoadBank ..> LOAD_BANK : bank identifiers
-LongBankLoadHeap o-- LOAD_BANK : bank
-LongBankLoadHeap o-- LongSetReset : load
-@enduml
-```
+![LongLoadBank classes and relationships](README_files/mediabag/longloadbank-classes.png)
 
 `LongLoadBank` associates each `LOAD_BANK` identifier with a `LongSetReset`
 value. The set and reset masks describe how that bank changes the 32-bit load
@@ -164,6 +110,49 @@ set when the commit reports at least one changed bit. Call
 into a caller-provided array. `BanksForLoad` scans every registered entry and
 counts banks whose set masks are present and whose reset masks are absent in
 the supplied load value.
+
+#### Statistical accumulators
+
+`StatisticalAccumulator_REAL` and `StatisticalAccumulator_LREAL` accept `REAL`
+and `LREAL` samples respectively. Call `Acc(x := sample)` once per sample and
+`Clear()` to reset the accumulator. The `Count` property gives the number of
+currently accumulated samples. `Average`, `Minimum`, `Maximum`, `Sum` and
+`Sum2` provide the mean, extremes, sum and sum of squares. `Variance` is the
+population variance; `StDev` and `StDevP` are the sample and population
+standard deviations respectively.
+
+The accumulators use Welford's online algorithm, requiring constant memory
+without retaining the samples. `Sum` and `Sum2` are derived from the running
+statistics and are approximate. Once `Count` reaches the maximum `UDINT`
+value, further samples are ignored until the count is reduced or reset.
+
+`Rev(x := sample)` removes a previously accumulated value; the caller must
+ensure the value is still included in the accumulated samples. It does not
+recompute the minimum or maximum, so those properties may be invalid after a
+reversal. Clear and re-accumulate the remaining samples if accurate extremes
+are needed.
+
+`Average`, `Variance`, `StDevP`, `Minimum` and `Maximum` return a quiet NaN
+when the accumulator is empty. `StDev` returns NaN with fewer than two samples.
+For example, in a cyclic task, use a one-cycle flag to add each new sample:
+
+``` iecst
+VAR
+    stats : StatisticalAccumulator_REAL;
+    newSample : BOOL;
+    sample : REAL;
+    average : REAL;
+    sampleStDev : REAL;
+END_VAR
+
+IF newSample THEN
+    stats.Acc(x := sample);
+END_IF;
+IF stats.Count >= 2 THEN
+    average := stats.Average;
+    sampleStDev := stats.StDev;
+END_IF;
+```
 
 ### Functions (FUNs)
 
@@ -201,13 +190,13 @@ include the cons-cell limit and nil value.
 The Structured Text under `st/` is kept in sync with the matching CODESYS
 `.object` TextDocument blobs. Extract project sources to `st/` with:
 
-```sh
+``` sh
 python scripts/extract_st.py
 ```
 
 Update the project objects from `st/` with:
 
-```sh
+``` sh
 python scripts/update_st.py --dry-run
 python scripts/update_st.py
 ```
@@ -220,13 +209,27 @@ templates.
 Every Structured Text source under `st/` carries the MIT SPDX identifier
 `SPDX-License-Identifier: MIT`.
 
+## README Generation
+
+Edit [README.qmd](README.qmd) or [skin.iuml](skin.iuml), then use
+[Quarto](https://quarto.org/) to regenerate the GitHub-flavoured Markdown and
+PNG diagrams. [PlantUML](https://plantuml.com/), Java and Graphviz must also be
+installed and available on `PATH`:
+
+``` sh
+quarto render README.qmd
+```
+
+Each `plantuml` code block needs a unique identifier and `alt` text. Include
+`skin.iuml` in each diagram to apply the shared styling.
+
 ## Git Hooks
 
 This repo ships a tracked pre-commit hook (`scripts/pre-commit`) that
 pretty-prints staged `.object` files, which CODESYS stores as minified JSON.
 Git does not run tracked hooks automatically, so enable it once per clone:
 
-```sh
+``` sh
 git config core.hooksPath scripts
 ```
 
@@ -258,13 +261,13 @@ Run the versioning tests with `python -m unittest discover -s scripts -p "test_*
 
 Preview a release using the version already stored in Project Information:
 
-```sh
+``` sh
 python scripts/create_release.py --dry-run
 ```
 
 Publish it with:
 
-```sh
+``` sh
 python scripts/create_release.py
 ```
 
