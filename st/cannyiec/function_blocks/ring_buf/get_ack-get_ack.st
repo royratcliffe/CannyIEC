@@ -1,7 +1,9 @@
 (* --- Interface --- *)
 (* Acknowledges elements claimed for getting.
    Advances the get zone when the acknowledged amount does not exceed the
-   outstanding claim. Returns TRUE on success and FALSE otherwise. *)
+   outstanding claim. A partial acknowledgement commits only ack_size
+   elements; the unacknowledged remainder is released and can be claimed again.
+   Returns TRUE on success and FALSE otherwise. *)
 METHOD get_ack : BOOL
 VAR_INPUT
 	ack_size : RING_BUF_SIZE;

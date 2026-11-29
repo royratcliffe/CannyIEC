@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Acknowledges elements claimed for putting.\n   Advances the put zone when the acknowledged amount does not exceed the\n   outstanding claim. Returns TRUE on success and FALSE otherwise. *)\nMETHOD put_ack : BOOL\nVAR_INPUT\n\tack_size : RING_BUF_SIZE;\nEND_VAR\nVAR\n\tclaim_size : RING_BUF_SIZE;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(* Acknowledges elements claimed for putting.\n   Advances the put zone when the acknowledged amount does not exceed the\n   outstanding claim. A partial acknowledgement commits only ack_size\n   elements; the unacknowledged remainder is released and can be claimed again.\n   Returns TRUE on success and FALSE otherwise. *)\nMETHOD put_ack : BOOL\nVAR_INPUT\n\tack_size : RING_BUF_SIZE;\nEND_VAR\nVAR\n\tclaim_size : RING_BUF_SIZE;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)10c0dd29-a2b1-4b2d-88d2-9fb0e5685b2f_Decl_LineIds"
                 }
               }
