@@ -1,0 +1,80 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)3004cd0c-b8da-5181-bd7a-05bced451aad",
+          "ParentGuid": "(Guid)1680d6bc-19a0-51ab-885d-8c93f698d5ce",
+          "Name": "(string)Sum2",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": [
+              {
+                "@Key": "(Guid)24568a24-c491-472c-a21f-ee5d33859fab",
+                "@Value": {
+                  "@Type": "24568a24",
+                  "@Value": {
+                    "MemoryReserveForOnlineChange": "(int)0",
+                    "ExcludeFromBuild": "(bool)False",
+                    "External": "(bool)False",
+                    "EnableSystemCall": "(bool)False",
+                    "CompilerDefines": "(string)",
+                    "LinkAlways": "(bool)False",
+                    "Undefines": {
+                      "@Type": "[string]",
+                      "@Value": []
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TypeGuid": "(Guid)5a3b8626-d3e9-4f37-98b5-66420063d91e",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "24568a24": "{24568a24-c491-472c-a21f-ee5d33859fab}",
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "bool": "System.Boolean",
+        "Guid": "System.Guid",
+        "int": "System.Int32",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "5a3b8626",
+        "@Value": {
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *                                     StatisticalAccumulator_LREAL.Sum2\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Sum2 : LREAL\n *\n **     Description\n *\n *      The Sum2 property returns the sum of the data squared, derived\n *      from the running statistics as m2 + mean * mean * n.\n *\n **********************************************************************)\nPROPERTY PUBLIC Sum2 : LREAL\n",
+                  "LineInfoPersistence": "(string)3004cd0c-b8da-5181-bd7a-05bced451aad_Decl_LineIds"
+                }
+              }
+            }
+          },
+          "UniqueIdGenerator": "(string)16"
+        }
+      },
+      "TypeInfos": {
+        "5a3b8626": "{5a3b8626-d3e9-4f37-98b5-66420063d91e}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

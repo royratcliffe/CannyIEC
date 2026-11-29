@@ -1,0 +1,130 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)e6ba3c35-50e4-5dec-8fac-4549a48f562e",
+          "ParentGuid": "(Guid)00000000-0000-0000-0000-000000000000",
+          "Name": "(string)StatisticalAccumulator_REAL",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": [
+              {
+                "@Key": "(Guid)24568a24-c491-472c-a21f-ee5d33859fab",
+                "@Value": {
+                  "@Type": "24568a24",
+                  "@Value": {
+                    "MemoryReserveForOnlineChange": "(int)0",
+                    "ExcludeFromBuild": "(bool)False",
+                    "External": "(bool)False",
+                    "EnableSystemCall": "(bool)False",
+                    "CompilerDefines": "(string)",
+                    "LinkAlways": "(bool)False",
+                    "Undefines": {
+                      "@Type": "[string]",
+                      "@Value": []
+                    }
+                  }
+                }
+              },
+              {
+                "@Key": "(Guid)829a18f2-c514-4f6e-9634-1df173429203",
+                "@Value": {
+                  "@Type": "829a18f2",
+                  "@Value": {
+                    "ParentObjects": {
+                      "@Type": "fa2ee218:IDictionary",
+                      "@Value": [
+                        {
+                          "@Key": "(Guid)21af5390-2942-461a-bf89-951aaf6999f1",
+                          "@Value": "(Guid)8ad6e219-0844-4a03-9d00-6077c0ff578e"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TypeGuid": "(Guid)6f9dac99-8de1-4efc-8465-68ac443b7d08",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "24568a24": "{24568a24-c491-472c-a21f-ee5d33859fab}",
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "829a18f2": "{829a18f2-c514-4f6e-9634-1df173429203}",
+        "bool": "System.Boolean",
+        "fa2ee218": "{fa2ee218-a39b-4b6d-b249-49dbddbd168a}",
+        "Guid": "System.Guid",
+        "int": "System.Int32",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "6f9dac99",
+        "@Value": {
+          "SpecialFunc": {
+            "@Type": "0db3d7bb:Enum",
+            "@Value": "None"
+          },
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *      The function block body is empty.  All behaviour is exposed\n *      through the methods and properties above.  There is no\n *      constructor in IEC ST; all variables initialise to zero by\n *      default, matching the state produced by Clear apart from the\n *      not-a-number minimum and maximum, which Minimum and Maximum\n *      guard against when n = 0.\n **********************************************************************)\n",
+                  "LineInfoPersistence": "(string)e6ba3c35-50e4-5dec-8fac-4549a48f562e_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(**     StatisticalAccumulator_REAL.st -- statistical accumulator\n *\n *      SPDX-License-Identifier: MIT\n *\n **     Description\n *\n *      Instances of the StatisticalAccumulator_REAL function block\n *      emulate a scientific calculator in statistical mode.  You can\n *      use it to compute the following statistics:\n *\n *              arithmetic mean (average)\n *              standard deviation, sample-based\n *              standard deviation, population-based\n *              minimum\n *              maximum\n *\n *      Use the Acc method to add data to the accumulator.  This is\n *      equivalent to the M+ button on a calculator.  The statistics are\n *      updated to reflect the new data value.\n *\n *      All the accumulator's behaviours involve floating-point\n *      operations.  So these instances should not normally be used in\n *      interrupt handlers unless the floating-point unit permits\n *      re-entrancy.  The statistics are maintained incrementally using\n *      Welford's online algorithm, which keeps a running mean and a\n *      running sum of squared differences from the mean.  This is\n *      numerically far more stable in single-precision arithmetic than\n *      accumulating the raw sum of squares, and it keeps the property\n *      reads cheap.  The Sum and Sum2 properties are derived from the\n *      running mean and are therefore approximate.\n *\n *      The algorithm is \"online\" because it consumes each sample\n *      exactly once, as it arrives, updating the statistics in\n *      constant time and constant memory without retaining the data\n *      series.  That makes it a natural fit for cyclic PLC execution,\n *      where samples stream in scan by scan and storing the whole\n *      series is impractical.\n *\n *      The function block provides the following interface:\n *\n *              Acc(x : REAL)\n *              Rev(x : REAL)\n *              Clear()\n *              Count : UDINT\n *              Sum : REAL\n *              Sum2 : REAL\n *              Average : REAL\n *              StDev : REAL\n *              StDevP : REAL\n *              Variance : REAL\n *              Minimum : REAL\n *              Maximum : REAL\n *\n *      The first three modify the state of an accumulator.  The\n *      properties access the statistical information.\n *\n *      Accumulator instances do not throw exceptions.  The quiet\n *      not-a-number constant is returned to indicate an error.\n *\n **     Reference\n *\n *      Welford, B. P. (1962).  \"Note on a method for calculating\n *      corrected sums of squares and products\".  Technometrics 4 (3),\n *      pp. 419-420.  doi:10.1080/00401706.1962.10490022.  See also\n *      Knuth, D. E., The Art of Computer Programming, volume 2,\n *      Seminumerical Algorithms, section 4.2.2.\n *\n **     Example\n *\n *              VAR\n *                      sac : StatisticalAccumulator_REAL;\n *              END_VAR\n *\n *              sac.Acc(1.0);\n *              sac.Acc(2.0);\n *              sac.Acc(3.0);\n *              average := sac.Average;\n *              stDev   := sac.StDev;\n *              stDevP  := sac.StDevP;\n *              lo      := sac.Minimum;\n *              hi      := sac.Maximum;\n *\n **********************************************************************)\nFUNCTION_BLOCK StatisticalAccumulator_REAL\nVAR\n  n    : UDINT; (* n *)\n  mean : REAL;  (* running mean of x *)\n  m2   : REAL;  (* running sum of squared differences from the mean *)\n  lo   : REAL;  (* minimum of x *)\n  hi   : REAL;  (* maximum of x *)\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)e6ba3c35-50e4-5dec-8fac-4549a48f562e_Decl_LineIds"
+                }
+              }
+            }
+          },
+          "UniqueIdGenerator": "(string)101",
+          "POULevel": {
+            "@Type": "8e575c5b:Enum",
+            "@Value": "Standard"
+          },
+          "ChildObjectGuids": {
+            "@Type": "ArrayList:IList",
+            "@Value": []
+          },
+          "AddAttributeSubsequent": "(bool)False"
+        }
+      },
+      "TypeInfos": {
+        "0db3d7bb": "{0db3d7bb-cde0-4416-9a7b-ce49a0124323}",
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "6f9dac99": "{6f9dac99-8de1-4efc-8465-68ac443b7d08}",
+        "8e575c5b": "{8e575c5b-1d37-49c6-941b-5c0ec7874787}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "ArrayList": "System.Collections.ArrayList",
+        "bool": "System.Boolean",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

@@ -1,0 +1,80 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)aae2ab1f-7248-5ada-b15c-7d6aa46892c6",
+          "ParentGuid": "(Guid)1680d6bc-19a0-51ab-885d-8c93f698d5ce",
+          "Name": "(string)Variance",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": [
+              {
+                "@Key": "(Guid)24568a24-c491-472c-a21f-ee5d33859fab",
+                "@Value": {
+                  "@Type": "24568a24",
+                  "@Value": {
+                    "MemoryReserveForOnlineChange": "(int)0",
+                    "ExcludeFromBuild": "(bool)False",
+                    "External": "(bool)False",
+                    "EnableSystemCall": "(bool)False",
+                    "CompilerDefines": "(string)",
+                    "LinkAlways": "(bool)False",
+                    "Undefines": {
+                      "@Type": "[string]",
+                      "@Value": []
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TypeGuid": "(Guid)5a3b8626-d3e9-4f37-98b5-66420063d91e",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "24568a24": "{24568a24-c491-472c-a21f-ee5d33859fab}",
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "bool": "System.Boolean",
+        "Guid": "System.Guid",
+        "int": "System.Int32",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "5a3b8626",
+        "@Value": {
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *                                 StatisticalAccumulator_LREAL.Variance\n ***********************************************************************\n *\n **     Synopsis\n *\n *      Variance : LREAL\n *\n **     Description\n *\n *      The Variance property calculates the statistical variance, or\n *      standard deviation squared.\n *\n **     Return Value\n *\n *      Not-a-number is returned if the accumulator is empty.\n *\n **********************************************************************)\nPROPERTY PUBLIC Variance : LREAL\n",
+                  "LineInfoPersistence": "(string)aae2ab1f-7248-5ada-b15c-7d6aa46892c6_Decl_LineIds"
+                }
+              }
+            }
+          },
+          "UniqueIdGenerator": "(string)20"
+        }
+      },
+      "TypeInfos": {
+        "5a3b8626": "{5a3b8626-d3e9-4f37-98b5-66420063d91e}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}
