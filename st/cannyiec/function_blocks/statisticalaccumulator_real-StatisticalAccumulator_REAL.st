@@ -12,6 +12,7 @@
  *              arithmetic mean (average)
  *              standard deviation, sample-based
  *              standard deviation, population-based
+ *              root mean square
  *              minimum
  *              maximum
  *
@@ -49,6 +50,7 @@
  *              StDev : REAL
  *              StDevP : REAL
  *              Variance : REAL
+ *              RMS : REAL
  *              Minimum : REAL
  *              Maximum : REAL
  *
@@ -78,6 +80,7 @@
  *              average := sac.Average;
  *              stDev   := sac.StDev;
  *              stDevP  := sac.StDevP;
+ *              rms     := sac.RMS;
  *              lo      := sac.Minimum;
  *              hi      := sac.Maximum;
  *
