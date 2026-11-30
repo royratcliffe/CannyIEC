@@ -1,6 +1,6 @@
 (* --- Interface --- *)
 (***********************************************************************
- *                                   StatisticalAccumulator_LREAL.RMS
+ *                                      StatisticalAccumulator_LREAL.RMS
  ***********************************************************************
  *
  **     Synopsis
