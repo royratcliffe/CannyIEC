@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)4b41aa88-f09a-4a8c-84f8-9bde937aad38",
+          "ParentGuid": "(Guid)0232de57-dded-4467-88b0-4454178bf33b",
+          "Name": "(string)Cap",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(* Does IEC Structured Text perform short-circuit evaluation for AND conditions?\n   No, it does not. A second condition is evaluated even if the first condition is FALSE. *)\nWHILE buf.used_space > used DO\n\tIF buf.get_claim(1, offset => offset) <> 1 THEN\n\t\tEXIT;\n\tEND_IF\n\n\tIF LOWER_BOUND(reals, 1) <= offset AND offset <= UPPER_BOUND(reals, 1) THEN\n\t\tIF sac.Rev(reals[offset]) THEN\n\t\t\tgened := gened OR Gen();\n\t\tEND_IF\n\tEND_IF\n\n\t(* Discard the claimed entry to reduce the used space. *)\n\tacked := acked OR buf.get_ack(1);\nEND_WHILE\n\nCap := gened OR acked;\n",
+                  "LineInfoPersistence": "(string)4b41aa88-f09a-4a8c-84f8-9bde937aad38_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(*\n================================================================================\nFunction Block Method : TalkBack_REAL.Cap\n\nPurpose:\n    Limits the rolling history to a requested number of samples.\n\nApplication:\n    Called by TalkBack_REAL when enabled and when Acc needs room in a full\n    buffer. It may also be called directly to trim the history.\n\nOperation:\n    1. Discard oldest entries until the number of used entries is at most used.\n    2. If a discarded sample may have been the current minimum or maximum,\n       rebuild the accumulator from the remaining history.\n\nInputs:\n    used - Maximum number of samples to leave in the history.\n\nOutputs:\n    None.\n\nInOut:\n    None.\n\nReturn Value:\n    BOOL - TRUE if an entry was discarded or the statistics were rebuilt;\n           otherwise FALSE.\n\nAssumptions:\n    - used does not exceed the 128-entry buffer capacity.\n\nLimitations:\n    - Trimming removes the oldest entries first.\n    - The accumulator's minimum and maximum are not updated on removal; Gen\n      rebuilds them only when a removed sample may have invalidated an extremum.\n\nDependencies:\n    - TalkBack_REAL.Gen.\n    - StatisticalAccumulator_REAL.Rev.\n    - ring_buf.\n\nExample:\n\n    xChanged := fbTalkBack.Cap(used := 32);\n\nRevision History:\n    ----------------------------------------------------------------------------\n    Date         Version  Author           Description\n    ----------------------------------------------------------------------------\n    30/11/2026   1.0      CannyIEC         Documented existing behaviour\n    ----------------------------------------------------------------------------\n\nSPDX-License-Identifier: MIT\n================================================================================\n*)\nMETHOD Cap : BOOL\nVAR_INPUT\n\tused : RING_BUF_SIZE;\nEND_VAR\nVAR\n\toffset       : RING_BUF_BASE;\n\tgened, acked : BOOL;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)4b41aa88-f09a-4a8c-84f8-9bde937aad38_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

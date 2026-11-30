@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)db5b6752-cbf8-4e48-94b2-361cd77ae5c3",
+          "ParentGuid": "(Guid)0232de57-dded-4467-88b0-4454178bf33b",
+          "Name": "(string)Acc",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)Acc := FALSE;\n\nIF buf.is_full THEN\n\tcapped := Cap(buf.used_space - 1);\nEND_IF\n\nIF NOT buf.put_claim(claim_size := 1, offset => offset) = 1 THEN\n\tRETURN;\nEND_IF\n\nIF LOWER_BOUND(reals, 1) > offset OR offset > UPPER_BOUND(reals, 1) THEN\n\tRETURN;\nEND_IF\n\nsac.Acc(x);\nreals[offset] := x;\nAcc           := buf.put_ack(1);\n",
+                  "LineInfoPersistence": "(string)db5b6752-cbf8-4e48-94b2-361cd77ae5c3_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(*\n================================================================================\nFunction Block Method : TalkBack_REAL.Acc\n\nPurpose:\n    Adds a REAL sample to the rolling history and statistical accumulator.\n\nApplication:\n    Call once for each incoming sample to include it in the running statistics.\n\nOperation:\n    1. If the ring buffer is full, discard the oldest entry to make room.\n    2. Claim a buffer slot, update the accumulator, store the sample, and\n       commit the entry.\n\nInputs:\n    x - Sample to add.\n\nOutputs:\n    None.\n\nInOut:\n    None.\n\nReturn Value:\n    BOOL - TRUE if the sample was committed to the history; FALSE if a buffer\n           slot could not be claimed, committed, or its offset was outside the\n           sample array.\n\nAssumptions:\n    - Each accepted sample is represented by one entry in the history.\n\nLimitations:\n    - The history has a fixed capacity of 128 samples. Adding a sample to a\n      full buffer discards the oldest entry.\n\nDependencies:\n    - TalkBack_REAL.Cap.\n    - StatisticalAccumulator_REAL.\n    - ring_buf.\n\nExample:\n\n    xAdded := fbTalkBack.Acc(x := rSample);\n\nRevision History:\n    ----------------------------------------------------------------------------\n    Date         Version  Author           Description\n    ----------------------------------------------------------------------------\n    30/11/2026   1.0      CannyIEC         Documented existing behaviour\n    ----------------------------------------------------------------------------\n\nSPDX-License-Identifier: MIT\n================================================================================\n*)\nMETHOD Acc : BOOL\nVAR_INPUT\n\tx : REAL;\nEND_VAR\nVAR\n\toffset : RING_BUF_BASE;\n\tcapped : BOOL;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)db5b6752-cbf8-4e48-94b2-361cd77ae5c3_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

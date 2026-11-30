@@ -41,7 +41,7 @@
  *      The function block provides the following interface:
  *
  *              Acc(x : LREAL)
- *              Rev(x : LREAL)
+ *              Rev(x : LREAL) : BOOL
  *              Clear()
  *              Count : UDINT
  *              Sum : LREAL
@@ -54,8 +54,10 @@
  *              Minimum : LREAL
  *              Maximum : LREAL
  *
- *      The first three modify the state of an accumulator.  The
- *      properties access the statistical information.
+ *      The first three modify the state of an accumulator.  Rev
+ *      returns TRUE when the removed value may have invalidated the
+ *      minimum or maximum, signalling that the extrema should be
+ *      recalculated.  The properties access the statistical information.
  *
  *      Accumulator instances do not throw exceptions.  The quiet
  *      not-a-number constant is returned to indicate an error.
