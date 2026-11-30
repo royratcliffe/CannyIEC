@@ -59,7 +59,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *                                      StatisticalAccumulator_LREAL.RMS\n ***********************************************************************\n *\n **     Synopsis\n *\n *      RMS : LREAL\n *\n **     Description\n *\n *      The RMS property returns the root mean square of the\n *      accumulated data.\n *\n **     Return Value\n *\n *      Not-a-number is returned if the accumulator is empty.\n *\n ***********************************************************************)\nPROPERTY PUBLIC RMS : LREAL\n",
+                  "TextBlobForSerialisation": "(string)(***********************************************************************\n *                                      StatisticalAccumulator_LREAL.RMS\n ***********************************************************************\n *\n **     Synopsis\n *\n *      RMS : LREAL\n *\n **     Description\n *\n *      The RMS property returns the root mean square of the\n *      accumulated data.\n *\n *      Squaring each value prevents positive and negative values from\n *      cancelling.  For zero-mean data, RMS equals StDevP; any DC\n *      offset is included in the RMS.\n *\n **     Return Value\n *\n *      Not-a-number is returned if the accumulator is empty.\n *\n ***********************************************************************)\nPROPERTY PUBLIC RMS : LREAL\n",
                   "LineInfoPersistence": "(string)77989b7f-cdb5-4acc-b79a-d97221ea20fc_Decl_LineIds"
                 }
               }
