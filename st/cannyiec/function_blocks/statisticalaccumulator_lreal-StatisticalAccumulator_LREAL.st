@@ -12,6 +12,7 @@
  *              arithmetic mean (average)
  *              standard deviation, sample-based
  *              standard deviation, population-based
+ *              root mean square
  *              minimum
  *              maximum
  *
@@ -40,7 +41,7 @@
  *      The function block provides the following interface:
  *
  *              Acc(x : LREAL)
- *              Rev(x : LREAL)
+ *              Rev(x : LREAL) : BOOL
  *              Clear()
  *              Count : UDINT
  *              Sum : LREAL
@@ -49,11 +50,14 @@
  *              StDev : LREAL
  *              StDevP : LREAL
  *              Variance : LREAL
+ *              RMS : LREAL
  *              Minimum : LREAL
  *              Maximum : LREAL
  *
- *      The first three modify the state of an accumulator.  The
- *      properties access the statistical information.
+ *      The first three modify the state of an accumulator.  Rev
+ *      returns TRUE when the removed value may have invalidated the
+ *      minimum or maximum, signalling that the extrema should be
+ *      recalculated.  The properties access the statistical information.
  *
  *      Accumulator instances do not throw exceptions.  The quiet
  *      not-a-number constant is returned to indicate an error.
@@ -78,6 +82,7 @@
  *              average := sac.Average;
  *              stDev   := sac.StDev;
  *              stDevP  := sac.StDevP;
+ *              rms     := sac.RMS;
  *              lo      := sac.Minimum;
  *              hi      := sac.Maximum;
  *

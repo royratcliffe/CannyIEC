@@ -5,7 +5,7 @@
  *
  **     Synopsis
  *
- *      Rev(x : LREAL)
+ *      Rev(x : LREAL, epsilon : LREAL) : BOOL
  *
  **     Description
  *
@@ -13,14 +13,20 @@
  *      assumes that the given value has previously been added to the
  *      accumulator with the Acc method.
  *
- *      This method does not modify the minimum and maximum.  The
- *      values returned by Minimum and Maximum are invalid when the Rev
- *      method is used.
+ *      This method does not update the minimum and maximum.
+ *
+ **     Return Value
+ *
+ *      TRUE if x is within LREPSILONEQ's tolerance of the current
+ *      minimum or maximum, indicating that the extrema may need to be
+ *      recalculated.  FALSE if the accumulator is empty or neither
+ *      extremum is within that tolerance.
  *
  **********************************************************************)
-METHOD PUBLIC Rev
+METHOD PUBLIC Rev : BOOL
 VAR_INPUT
-	x : LREAL;
+	x       : LREAL;
+	epsilon : LREAL := LREAL#1E-12;
 END_VAR
 VAR
 	oldMean : LREAL;
@@ -43,5 +49,9 @@ IF n > 0 THEN
 			m2 := 0.0;
 		END_IF;
 	END_IF;
-	(* lo and hi are now invalid! *)
+
+	(* TRUE signals that x may have invalidated an extremum and the caller should recalculate. *)
+	Rev := LREPSILONEQ(x, lo, epsilon) OR LREPSILONEQ(x, hi, epsilon);
+ELSE
+	Rev := FALSE;
 END_IF;

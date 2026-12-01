@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)e01a2148-45c6-4524-9c65-5d248bf9f17e",
+          "ParentGuid": "(Guid)0232de57-dded-4467-88b0-4454178bf33b",
+          "Name": "(string)Gen",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)sac.Clear();\n\nWHILE buf.get_claim(1, offset => offset) = 1 DO\n\tIF LOWER_BOUND(reals, 1) <= offset AND offset <= UPPER_BOUND(reals, 1) THEN\n\t\tsac.Acc(reals[offset]);\n\tEND_IF\nEND_WHILE\n\nGen := buf.get_ack(0);\n",
+                  "LineInfoPersistence": "(string)e01a2148-45c6-4524-9c65-5d248bf9f17e_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(*\n================================================================================\nFunction Block Method : TalkBack_REAL.Gen\n\nPurpose:\n    Rebuilds the statistical accumulator from the samples in the history.\n\nApplication:\n    Called after removing a sample that may have invalidated the minimum or\n    maximum.\n\nOperation:\n    1. Clear the accumulator.\n    2. Claim and accumulate each sample without removing it from the history.\n    3. Release the claims while leaving the entries available for later use.\n\nInputs:\n    None.\n\nOutputs:\n    None.\n\nInOut:\n    None.\n\nReturn Value:\n    BOOL - Result of releasing the claimed history entries.\n\nAssumptions:\n    - The history entries and accumulator are kept in sync by Acc and Cap.\n\nLimitations:\n    - Rebuilding takes time proportional to the number of retained samples.\n\nDependencies:\n    - StatisticalAccumulator_REAL.\n    - ring_buf.\n\nExample:\n\n    xRebuilt := fbTalkBack.Gen();\n\nRevision History:\n    ----------------------------------------------------------------------------\n    Date         Version  Author           Description\n    ----------------------------------------------------------------------------\n    30/11/2026   1.0      CannyIEC         Documented existing behaviour\n    ----------------------------------------------------------------------------\n\nSPDX-License-Identifier: MIT\n================================================================================\n*)\nMETHOD Gen : BOOL\nVAR_INPUT\nEND_VAR\nVAR\n\toffset : RING_BUF_BASE;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)e01a2148-45c6-4524-9c65-5d248bf9f17e_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}
