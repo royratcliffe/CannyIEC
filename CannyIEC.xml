@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0200">
-  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-29T12:20:13.9087138" />
-  <contentHeader name="CannyIEC Library" version="0.4.0.39" modificationDateTime="2026-11-29T11:33:56.1197215" organization="Roy Ratcliffe" author="Roy Ratcliffe">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-12-01T06:22:48.8380745" />
+  <contentHeader name="CannyIEC Library" version="0.5.1.0" modificationDateTime="2026-12-01T06:18:07.5641846" organization="Roy Ratcliffe" author="Roy Ratcliffe">
     <Comment>CannyIEC’s function blocks provide input change and timing detection, first-cycle signaling, symmetric and asymmetric debounce, PT1 analog filtering, and edge-triggered toggle behaviour</Comment>
     <coordinateInfo>
       <fbd>
@@ -29,7 +29,7 @@
           <property name="Released" type="boolean">false</property>
           <property name="SIL2" type="boolean">true</property>
           <property name="Title" type="string">CannyIEC Library</property>
-          <property name="Version" type="version">0.4.0.39</property>
+          <property name="Version" type="version">0.5.1.0</property>
           <property name="library-category-list" type="library-category-list" />
         </ProjectInformation>
       </data>
@@ -4503,6 +4503,39 @@ Q  := Q1;
         </body>
         <addData>
           <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="FB_Init" ObjectId="4c6c5ed5-a5de-4e2b-b8f7-1d631ad4e0f6">
+              <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
+                <inputVars>
+                  <variable name="bInitRetains">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="bInCopyCode">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="udiCapacity">
+                    <type>
+                      <UDINT />
+                    </type>
+                  </variable>
+                </inputVars>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">capacity := udiCapacity;
+</xhtml>
+                </ST>
+              </body>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
             <Method name="get_ack" ObjectId="3afb4411-fb42-4116-8e2f-343fef5f4fe4">
               <interface>
                 <returnType>
@@ -4943,6 +4976,7 @@ ring_buf_zone_reset(get, base);
  *              arithmetic mean (average)
  *              standard deviation, sample-based
  *              standard deviation, population-based
+ *              root mean square
  *              minimum
  *              maximum
  *
@@ -4971,7 +5005,7 @@ ring_buf_zone_reset(get, base);
  *      The function block provides the following interface:
  *
  *              Acc(x : LREAL)
- *              Rev(x : LREAL)
+ *              Rev(x : LREAL) : BOOL
  *              Clear()
  *              Count : UDINT
  *              Sum : LREAL
@@ -4980,11 +5014,14 @@ ring_buf_zone_reset(get, base);
  *              StDev : LREAL
  *              StDevP : LREAL
  *              Variance : LREAL
+ *              RMS : LREAL
  *              Minimum : LREAL
  *              Maximum : LREAL
  *
- *      The first three modify the state of an accumulator.  The
- *      properties access the statistical information.
+ *      The first three modify the state of an accumulator.  Rev
+ *      returns TRUE when the removed value may have invalidated the
+ *      minimum or maximum, signalling that the extrema should be
+ *      recalculated.  The properties access the statistical information.
  *
  *      Accumulator instances do not throw exceptions.  The quiet
  *      not-a-number constant is returned to indicate an error.
@@ -5009,6 +5046,7 @@ ring_buf_zone_reset(get, base);
  *              average := sac.Average;
  *              stDev   := sac.StDev;
  *              stDevP  := sac.StDevP;
+ *              rms     := sac.RMS;
  *              lo      := sac.Minimum;
  *              hi      := sac.Maximum;
  *
@@ -5148,11 +5186,22 @@ hi   := NaN;
           <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
             <Method name="Rev" ObjectId="2b9e5a78-f0dc-5fbf-9504-e9483a3e19eb">
               <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
                 <inputVars>
                   <variable name="x">
                     <type>
                       <LREAL />
                     </type>
+                  </variable>
+                  <variable name="epsilon">
+                    <type>
+                      <LREAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="LREAL#1E-12" />
+                    </initialValue>
                   </variable>
                 </inputVars>
                 <localVars>
@@ -5169,7 +5218,7 @@ hi   := NaN;
  *
  **     Synopsis
  *
- *      Rev(x : LREAL)
+ *      Rev(x : LREAL, epsilon : LREAL) : BOOL
  *
  **     Description
  *
@@ -5177,9 +5226,14 @@ hi   := NaN;
  *      assumes that the given value has previously been added to the
  *      accumulator with the Acc method.
  *
- *      This method does not modify the minimum and maximum.  The
- *      values returned by Minimum and Maximum are invalid when the Rev
- *      method is used.
+ *      This method does not update the minimum and maximum.
+ *
+ **     Return Value
+ *
+ *      TRUE if x is within LREPSILONEQ's tolerance of the current
+ *      minimum or maximum, indicating that the extrema may need to be
+ *      recalculated.  FALSE if the accumulator is empty or neither
+ *      extremum is within that tolerance.
  *
  *********************************************************************</xhtml>
                 </documentation>
@@ -5202,7 +5256,11 @@ hi   := NaN;
 			m2 := 0.0;
 		END_IF;
 	END_IF;
-	(* lo and hi are now invalid! *)
+
+	(* TRUE signals that x may have invalidated an extremum and the caller should recalculate. *)
+	Rev := LREPSILONEQ(x, lo, epsilon) OR LREPSILONEQ(x, hi, epsilon);
+ELSE
+	Rev := FALSE;
 END_IF;
 </xhtml>
                 </ST>
@@ -5469,6 +5527,60 @@ Minimum := lo;
                   <ST>
                     <xhtml xmlns="http://www.w3.org/1999/xhtml">pLReal := ADR(quietNaN);
 NaN    := pLReal^;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="RMS" ObjectId="77989b7f-cdb5-4acc-b79a-d97221ea20fc">
+              <interface>
+                <returnType>
+                  <LREAL />
+                </returnType>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">**********************************************************************
+ *                                      StatisticalAccumulator_LREAL.RMS
+ ***********************************************************************
+ *
+ **     Synopsis
+ *
+ *      RMS : LREAL
+ *
+ **     Description
+ *
+ *      The RMS property returns the root mean square of the
+ *      accumulated data.
+ *
+ *      Squaring each value prevents positive and negative values from
+ *      cancelling.  For zero-mean data, RMS equals StDevP; any DC
+ *      offset is included in the RMS.
+ *
+ **     Return Value
+ *
+ *      Not-a-number is returned if the accumulator is empty.
+ *
+ **********************************************************************</xhtml>
+                </documentation>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">IF n &lt; 1 THEN
+	RMS := NaN;
+	RETURN;
+END_IF;
+
+RMS := SQRT(m2 / UDINT_TO_LREAL(n) + mean * mean);
 </xhtml>
                   </ST>
                 </body>
@@ -5779,6 +5891,7 @@ Variance := m2 / UDINT_TO_LREAL(n);
  *              arithmetic mean (average)
  *              standard deviation, sample-based
  *              standard deviation, population-based
+ *              root mean square
  *              minimum
  *              maximum
  *
@@ -5816,6 +5929,7 @@ Variance := m2 / UDINT_TO_LREAL(n);
  *              StDev : REAL
  *              StDevP : REAL
  *              Variance : REAL
+ *              RMS : REAL
  *              Minimum : REAL
  *              Maximum : REAL
  *
@@ -5845,6 +5959,7 @@ Variance := m2 / UDINT_TO_LREAL(n);
  *              average := sac.Average;
  *              stDev   := sac.StDev;
  *              stDevP  := sac.StDevP;
+ *              rms     := sac.RMS;
  *              lo      := sac.Minimum;
  *              hi      := sac.Maximum;
  *
@@ -5984,11 +6099,22 @@ hi   := NaN;
           <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
             <Method name="Rev" ObjectId="6dc0918a-5afe-5cd1-99ba-122f90a50751">
               <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
                 <inputVars>
                   <variable name="x">
                     <type>
                       <REAL />
                     </type>
+                  </variable>
+                  <variable name="epsilon">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="REAL#1E-06" />
+                    </initialValue>
                   </variable>
                 </inputVars>
                 <localVars>
@@ -6013,9 +6139,14 @@ hi   := NaN;
  *      assumes that the given value has previously been added to the
  *      accumulator with the Acc method.
  *
- *      This method does not modify the minimum and maximum.  The
- *      values returned by Minimum and Maximum are invalid when the Rev
- *      method is used.
+ *      This method does not update the minimum and maximum.
+ *
+ **     Return Value
+ *
+ *      TRUE if x is within REPSILONEQ's tolerance of the current
+ *      minimum or maximum, indicating that the extrema may need to be
+ *      recalculated.  FALSE if the accumulator is empty or neither
+ *      extremum is within that tolerance.
  *
  *********************************************************************</xhtml>
                 </documentation>
@@ -6038,7 +6169,11 @@ hi   := NaN;
 			m2 := 0.0;
 		END_IF;
 	END_IF;
-	(* lo and hi are now invalid! *)
+
+	(* TRUE signals that x may have invalidated an extremum and the caller should recalculate. *)
+	Rev := REPSILONEQ(x, lo, epsilon) OR REPSILONEQ(x, hi, epsilon);
+ELSE
+	Rev := FALSE;
 END_IF;
 </xhtml>
                 </ST>
@@ -6305,6 +6440,60 @@ Minimum := lo;
                   <ST>
                     <xhtml xmlns="http://www.w3.org/1999/xhtml">pReal := ADR(quietNaN);
 NaN   := pReal^;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="RMS" ObjectId="f7d2f540-f171-47b4-ac61-f4ca6f2570db">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">**********************************************************************
+ *                                       StatisticalAccumulator_REAL.RMS
+ ***********************************************************************
+ *
+ **     Synopsis
+ *
+ *      RMS : REAL
+ *
+ **     Description
+ *
+ *      The RMS property returns the root mean square of the
+ *      accumulated data.
+ *
+ *      Squaring each value prevents positive and negative values from
+ *      cancelling.  For zero-mean data, RMS equals StDevP; any DC
+ *      offset is included in the RMS.
+ *
+ **     Return Value
+ *
+ *      Not-a-number is returned if the accumulator is empty.
+ *
+ **********************************************************************</xhtml>
+                </documentation>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">IF n &lt; 1 THEN
+	RMS := NaN;
+	RETURN;
+END_IF;
+
+RMS := SQRT(m2 / UDINT_TO_REAL(n) + mean * mean);
 </xhtml>
                   </ST>
                 </body>
@@ -6607,6 +6796,694 @@ Variance := m2 / UDINT_TO_REAL(n);
         <addData>
           <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
             <ObjectId>b56bdd99-0441-46f5-ae39-4760b7d60f95</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="TalkBack_REAL" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="EN">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="usageLimit">
+              <type>
+                <derived name="RING_BUF_SIZE" />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="ENO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="sac">
+              <type>
+                <derived name="StatisticalAccumulator_REAL" />
+              </type>
+            </variable>
+            <variable name="reals">
+              <type>
+                <array>
+                  <dimension lower="0" upper="127" />
+                  <baseType>
+                    <REAL />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+            <variable name="buf">
+              <type>
+                <derived name="ring_buf" />
+              </type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/inputassignments" handleUnknown="implementation">
+                  <InputAssignments>
+                    <InputAssignment>
+                      <Value>ANY_TO_UDINT(((1 + UPPER_BOUND(reals, 1)) - LOWER_BOUND(reals, 1)))</Value>
+                    </InputAssignment>
+                  </InputAssignments>
+                </data>
+              </addData>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">
+================================================================================
+Function Block : TalkBack_REAL
+
+Purpose:
+    Maintains a rolling REAL sample history and its statistical summary.
+
+Application:
+    Use for streaming REAL samples when only the most recent samples should
+    contribute to the accumulator.
+
+Operation:
+    1. Call Acc for each new sample to append it to the history.
+    2. While enabled, discard the oldest samples until the history contains
+       at most usageLimit entries.
+    3. Rebuild the statistics when a discarded sample may have been the
+       minimum or maximum.
+
+Inputs:
+    EN         - Enables per-cycle trimming of the sample history.
+    usageLimit - Maximum number of samples to retain; the buffer holds 128.
+
+Outputs:
+    ENO - TRUE when trimming discarded samples or rebuilt the statistics.
+
+InOut:
+    None.
+
+Alarms/Faults:
+    None. There is no dedicated alarm or fault output.
+
+Assumptions:
+    - Call Acc once for each sample to be included in the rolling history.
+    - Set usageLimit no greater than the fixed buffer capacity of 128.
+
+Limitations:
+    - Only the most recent 128 samples can be retained.
+    - Minimum and maximum are recalculated only when a removed sample may
+      have invalidated an extremum.
+
+Dependencies:
+    - StatisticalAccumulator_REAL.
+    - ring_buf and RING_BUF_SIZE.
+
+Example:
+
+    fbTalkBack(EN := TRUE, usageLimit := 32);
+    xAdded := fbTalkBack.Acc(x := rSample);
+
+Revision History:
+    ----------------------------------------------------------------------------
+    Date         Version  Author           Description
+    ----------------------------------------------------------------------------
+    30/11/2026   1.0      CannyIEC         Documented existing behaviour
+    ----------------------------------------------------------------------------
+
+SPDX-License-Identifier: MIT
+================================================================================
+</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF EN THEN
+	ENO := Cap(usageLimit);
+ELSE
+	ENO := FALSE;
+END_IF
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="Acc" ObjectId="db5b6752-cbf8-4e48-94b2-361cd77ae5c3">
+              <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
+                <inputVars>
+                  <variable name="x">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </inputVars>
+                <localVars>
+                  <variable name="offset">
+                    <type>
+                      <derived name="RING_BUF_BASE" />
+                    </type>
+                  </variable>
+                  <variable name="capped">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">
+================================================================================
+Function Block Method : TalkBack_REAL.Acc
+
+Purpose:
+    Adds a REAL sample to the rolling history and statistical accumulator.
+
+Application:
+    Call once for each incoming sample to include it in the running statistics.
+
+Operation:
+    1. If the ring buffer is full, discard the oldest entry to make room.
+    2. Claim a buffer slot, update the accumulator, store the sample, and
+       commit the entry.
+
+Inputs:
+    x - Sample to add.
+
+Outputs:
+    None.
+
+InOut:
+    None.
+
+Return Value:
+    BOOL - TRUE if the sample was committed to the history; FALSE if a buffer
+           slot could not be claimed, committed, or its offset was outside the
+           sample array.
+
+Assumptions:
+    - Each accepted sample is represented by one entry in the history.
+
+Limitations:
+    - The history has a fixed capacity of 128 samples. Adding a sample to a
+      full buffer discards the oldest entry.
+
+Dependencies:
+    - TalkBack_REAL.Cap.
+    - StatisticalAccumulator_REAL.
+    - ring_buf.
+
+Example:
+
+    xAdded := fbTalkBack.Acc(x := rSample);
+
+Revision History:
+    ----------------------------------------------------------------------------
+    Date         Version  Author           Description
+    ----------------------------------------------------------------------------
+    30/11/2026   1.0      CannyIEC         Documented existing behaviour
+    ----------------------------------------------------------------------------
+
+SPDX-License-Identifier: MIT
+================================================================================
+</xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">Acc := FALSE;
+
+IF buf.is_full THEN
+	capped := Cap(buf.used_space - 1);
+END_IF
+
+IF NOT buf.put_claim(claim_size := 1, offset =&gt; offset) = 1 THEN
+	RETURN;
+END_IF
+
+IF LOWER_BOUND(reals, 1) &gt; offset OR offset &gt; UPPER_BOUND(reals, 1) THEN
+	RETURN;
+END_IF
+
+sac.Acc(x);
+reals[offset] := x;
+Acc           := buf.put_ack(1);
+</xhtml>
+                </ST>
+              </body>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="Cap" ObjectId="4b41aa88-f09a-4a8c-84f8-9bde937aad38">
+              <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
+                <inputVars>
+                  <variable name="used">
+                    <type>
+                      <derived name="RING_BUF_SIZE" />
+                    </type>
+                  </variable>
+                </inputVars>
+                <localVars>
+                  <variable name="offset">
+                    <type>
+                      <derived name="RING_BUF_BASE" />
+                    </type>
+                  </variable>
+                  <variable name="gened">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="acked">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">
+================================================================================
+Function Block Method : TalkBack_REAL.Cap
+
+Purpose:
+    Limits the rolling history to a requested number of samples.
+
+Application:
+    Called by TalkBack_REAL when enabled and when Acc needs room in a full
+    buffer. It may also be called directly to trim the history.
+
+Operation:
+    1. Discard oldest entries until the number of used entries is at most used.
+    2. If a discarded sample may have been the current minimum or maximum,
+       rebuild the accumulator from the remaining history.
+
+Inputs:
+    used - Maximum number of samples to leave in the history.
+
+Outputs:
+    None.
+
+InOut:
+    None.
+
+Return Value:
+    BOOL - TRUE if an entry was discarded or the statistics were rebuilt;
+           otherwise FALSE.
+
+Assumptions:
+    - used does not exceed the 128-entry buffer capacity.
+
+Limitations:
+    - Trimming removes the oldest entries first.
+    - The accumulator's minimum and maximum are not updated on removal; Gen
+      rebuilds them only when a removed sample may have invalidated an extremum.
+
+Dependencies:
+    - TalkBack_REAL.Gen.
+    - StatisticalAccumulator_REAL.Rev.
+    - ring_buf.
+
+Example:
+
+    xChanged := fbTalkBack.Cap(used := 32);
+
+Revision History:
+    ----------------------------------------------------------------------------
+    Date         Version  Author           Description
+    ----------------------------------------------------------------------------
+    30/11/2026   1.0      CannyIEC         Documented existing behaviour
+    ----------------------------------------------------------------------------
+
+SPDX-License-Identifier: MIT
+================================================================================
+</xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Does IEC Structured Text perform short-circuit evaluation for AND conditions?
+   No, it does not. A second condition is evaluated even if the first condition is FALSE. *)
+WHILE buf.used_space &gt; used DO
+	IF buf.get_claim(1, offset =&gt; offset) &lt;&gt; 1 THEN
+		EXIT;
+	END_IF
+
+	IF LOWER_BOUND(reals, 1) &lt;= offset AND offset &lt;= UPPER_BOUND(reals, 1) THEN
+		IF sac.Rev(reals[offset]) THEN
+			gened := gened OR Gen();
+		END_IF
+	END_IF
+
+	(* Discard the claimed entry to reduce the used space. *)
+	acked := acked OR buf.get_ack(1);
+END_WHILE
+
+Cap := gened OR acked;
+</xhtml>
+                </ST>
+              </body>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="Gen" ObjectId="e01a2148-45c6-4524-9c65-5d248bf9f17e">
+              <interface>
+                <returnType>
+                  <BOOL />
+                </returnType>
+                <localVars>
+                  <variable name="offset">
+                    <type>
+                      <derived name="RING_BUF_BASE" />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">
+================================================================================
+Function Block Method : TalkBack_REAL.Gen
+
+Purpose:
+    Rebuilds the statistical accumulator from the samples in the history.
+
+Application:
+    Called after removing a sample that may have invalidated the minimum or
+    maximum.
+
+Operation:
+    1. Clear the accumulator.
+    2. Claim and accumulate each sample without removing it from the history.
+    3. Release the claims while leaving the entries available for later use.
+
+Inputs:
+    None.
+
+Outputs:
+    None.
+
+InOut:
+    None.
+
+Return Value:
+    BOOL - Result of releasing the claimed history entries.
+
+Assumptions:
+    - The history entries and accumulator are kept in sync by Acc and Cap.
+
+Limitations:
+    - Rebuilding takes time proportional to the number of retained samples.
+
+Dependencies:
+    - StatisticalAccumulator_REAL.
+    - ring_buf.
+
+Example:
+
+    xRebuilt := fbTalkBack.Gen();
+
+Revision History:
+    ----------------------------------------------------------------------------
+    Date         Version  Author           Description
+    ----------------------------------------------------------------------------
+    30/11/2026   1.0      CannyIEC         Documented existing behaviour
+    ----------------------------------------------------------------------------
+
+SPDX-License-Identifier: MIT
+================================================================================
+</xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">sac.Clear();
+
+WHILE buf.get_claim(1, offset =&gt; offset) = 1 DO
+	IF LOWER_BOUND(reals, 1) &lt;= offset AND offset &lt;= UPPER_BOUND(reals, 1) THEN
+		sac.Acc(reals[offset]);
+	END_IF
+END_WHILE
+
+Gen := buf.get_ack(0);
+</xhtml>
+                </ST>
+              </body>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Average" ObjectId="79dc07d8-9079-4c4a-9226-1ed18e68d0c2">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Average := sac.Average;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Count" ObjectId="9d784ff1-c8fa-4010-8306-eb1ba8e75e21">
+              <interface>
+                <returnType>
+                  <UDINT />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Count := sac.Count;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Maximum" ObjectId="75e7c7ea-dfa3-4278-bc43-ab316486fcad">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Maximum := sac.Maximum;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Minimum" ObjectId="1669a24d-0d26-469a-948e-4c8a3565ef36">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Minimum := sac.Minimum;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="RMS" ObjectId="edcc09cf-59a8-4db2-b480-fd365aa2acda">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">RMS := sac.RMS;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="StDevP" ObjectId="e51ad0cd-9038-47ea-a262-7890208e57ad">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">StDevP := sac.StDevP;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="StDev" ObjectId="90887375-26f4-4aac-bb63-b9e204d20240">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">StDev := sac.StDev;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Sum2" ObjectId="e342cab8-d921-42dc-8986-e692514553ba">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Sum2 := sac.Sum2;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Sum" ObjectId="486daf4a-1c91-4ced-983f-f0b3b8160c3c">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Sum := sac.Sum;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="Variance" ObjectId="a4c3415a-c059-4855-9e2c-f045170158c7">
+              <interface>
+                <returnType>
+                  <REAL />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">Variance := sac.Variance;
+</xhtml>
+                  </ST>
+                </body>
+                <addData />
+              </GetAccessor>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>0232de57-dded-4467-88b0-4454178bf33b</ObjectId>
           </data>
         </addData>
       </pou>
@@ -7516,6 +8393,53 @@ CrossCorrelateUnitEnergy := TRUE;
           </data>
         </addData>
       </pou>
+      <pou name="LREPSILONEQ" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="lrLHS">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> nominal left-hand side </xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrRHS">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> nominal right-hand side </xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrEpsilon">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="REAL#1E-12" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> allowable difference </xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">LREPSILONEQ := ABS(lrLHS - lrRHS) &lt;= lrEpsilon;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>52b5628b-7834-49a7-8c2d-9e049128b628</ObjectId>
+          </data>
+        </addData>
+      </pou>
       <pou name="REPSILONEQ" pouType="function">
         <interface>
           <returnType>
@@ -8027,6 +8951,7 @@ U16_TO_AU8 := TRUE;
             <Object Name="ISIGNBIT" ObjectId="5521d181-f2cc-465f-b081-a4931ece64f7" />
             <Object Name="IsTrivalentHolding" ObjectId="e62e5380-170b-40fb-9f2e-b9b96922907a" />
             <Object Name="IsTrivalentKnown" ObjectId="d0a68193-c4bc-49e1-86de-ed15fffd1f66" />
+            <Object Name="LREPSILONEQ" ObjectId="52b5628b-7834-49a7-8c2d-9e049128b628" />
             <Object Name="REPSILONEQ" ObjectId="07425b46-a220-4c35-97df-8434c6921314" />
             <Object Name="ring_buf_clamp" ObjectId="efe92c44-5871-4b94-8794-ebc1edcae571" />
             <Object Name="ring_buf_zone_claim" ObjectId="31d37808-0396-4292-8167-65178c0aa7e7" />
@@ -8102,6 +9027,7 @@ U16_TO_AU8 := TRUE;
             </Object>
             <Object Name="PT1" ObjectId="d5328f00-ac87-46ba-aee4-c3ccbdf1a45b" />
             <Object Name="ring_buf" ObjectId="7f0c3d4c-7af2-4180-96b1-e30fe1be0e84">
+              <Object Name="FB_Init" ObjectId="4c6c5ed5-a5de-4e2b-b8f7-1d631ad4e0f6" />
               <Object Name="free_space" ObjectId="f31d4938-9cbd-4607-bf6c-34ca8a8f6ddb" />
               <Object Name="get_ack" ObjectId="3afb4411-fb42-4116-8e2f-343fef5f4fe4" />
               <Object Name="get_claim" ObjectId="2e907403-bcd3-4045-82cf-eaaa19953649" />
@@ -8121,6 +9047,7 @@ U16_TO_AU8 := TRUE;
               <Object Name="Minimum" ObjectId="724804fd-6741-5167-bb99-e9f4c1ce4340" />
               <Object Name="NaN" ObjectId="0fd58813-99b0-5911-8ddb-1bdfd303a829" />
               <Object Name="Rev" ObjectId="2b9e5a78-f0dc-5fbf-9504-e9483a3e19eb" />
+              <Object Name="RMS" ObjectId="77989b7f-cdb5-4acc-b79a-d97221ea20fc" />
               <Object Name="StDevP" ObjectId="81e2a13d-863d-59a8-b835-58410a7efa0c" />
               <Object Name="StDev" ObjectId="43d86736-9916-5c47-af25-ed73c33b7783" />
               <Object Name="Sum2" ObjectId="3004cd0c-b8da-5181-bd7a-05bced451aad" />
@@ -8136,6 +9063,7 @@ U16_TO_AU8 := TRUE;
               <Object Name="Minimum" ObjectId="f0a9c9f4-4482-5721-b82f-606f15e37221" />
               <Object Name="NaN" ObjectId="3e3e27f2-a8c7-547d-9847-aa49a6f3b82b" />
               <Object Name="Rev" ObjectId="6dc0918a-5afe-5cd1-99ba-122f90a50751" />
+              <Object Name="RMS" ObjectId="f7d2f540-f171-47b4-ac61-f4ca6f2570db" />
               <Object Name="StDevP" ObjectId="934fa4ae-dc77-50b4-a91a-f33dd01208fd" />
               <Object Name="StDev" ObjectId="58a336ac-53be-5263-832a-95f787f5f643" />
               <Object Name="Sum2" ObjectId="8b2fbea1-9db8-5a48-837f-444b7508f338" />
@@ -8143,6 +9071,21 @@ U16_TO_AU8 := TRUE;
               <Object Name="Variance" ObjectId="42d6e868-3d27-5a95-8367-84ae818925bd" />
             </Object>
             <Object Name="SymmetricDebounce" ObjectId="b56bdd99-0441-46f5-ae39-4760b7d60f95" />
+            <Object Name="TalkBack_REAL" ObjectId="0232de57-dded-4467-88b0-4454178bf33b">
+              <Object Name="Acc" ObjectId="db5b6752-cbf8-4e48-94b2-361cd77ae5c3" />
+              <Object Name="Average" ObjectId="79dc07d8-9079-4c4a-9226-1ed18e68d0c2" />
+              <Object Name="Cap" ObjectId="4b41aa88-f09a-4a8c-84f8-9bde937aad38" />
+              <Object Name="Count" ObjectId="9d784ff1-c8fa-4010-8306-eb1ba8e75e21" />
+              <Object Name="Gen" ObjectId="e01a2148-45c6-4524-9c65-5d248bf9f17e" />
+              <Object Name="Maximum" ObjectId="75e7c7ea-dfa3-4278-bc43-ab316486fcad" />
+              <Object Name="Minimum" ObjectId="1669a24d-0d26-469a-948e-4c8a3565ef36" />
+              <Object Name="RMS" ObjectId="edcc09cf-59a8-4db2-b480-fd365aa2acda" />
+              <Object Name="StDevP" ObjectId="e51ad0cd-9038-47ea-a262-7890208e57ad" />
+              <Object Name="StDev" ObjectId="90887375-26f4-4aac-bb63-b9e204d20240" />
+              <Object Name="Sum2" ObjectId="e342cab8-d921-42dc-8986-e692514553ba" />
+              <Object Name="Sum" ObjectId="486daf4a-1c91-4ced-983f-f0b3b8160c3c" />
+              <Object Name="Variance" ObjectId="a4c3415a-c059-4855-9e2c-f045170158c7" />
+            </Object>
             <Object Name="WAS" ObjectId="74cdc3b4-d16d-49c2-8634-8cd934cf291c">
               <Object Name="FB_Init" ObjectId="2870b2ba-26d9-42e1-942d-472bfd981df8" />
             </Object>
