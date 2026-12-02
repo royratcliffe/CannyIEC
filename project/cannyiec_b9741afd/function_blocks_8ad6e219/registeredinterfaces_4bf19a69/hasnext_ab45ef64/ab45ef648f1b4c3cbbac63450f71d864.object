@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF opaque = 0 THEN\n\ttail := head;\nELSE\n\ttail := heap.cdr(opaque);\nEND_IF\n\nhas := tail <> CONS_NIL;\n\nIF has THEN\n\titf := itfs[tail AND CONS_MAX];\nELSE\n\titf := 0;\nEND_IF\n\nopaque  := tail;\nHasNext := has;\n",
+                  "TextBlobForSerialisation": "(string)IF opaque = 0 THEN\n\ttail := head;\nELSE\n\ttail := heap.cdr(opaque);\nEND_IF\n\nhas := tail <> CONS_NIL;\n\nIF has THEN\n\titf := itfs[tail AND CONS_MAX];\n\tflags := heap.car(tail);\nELSE\n\titf := 0;\n\tflags := 0;\nEND_IF\n\nopaque  := tail;\nHasNext := has;\n",
                   "LineInfoPersistence": "(string)ab45ef64-8f1b-4c3c-bbac-63450f71d864_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD HasNext : BOOL\nVAR_IN_OUT\n\topaque : USINT;\nEND_VAR\nVAR_OUTPUT\n\titf : __SYSTEM.IQueryInterface;\nEND_VAR\nVAR\n\ttail : CONS_REG;\n\thas  : BOOL;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD HasNext : BOOL\nVAR_IN_OUT\n\topaque : USINT;\nEND_VAR\nVAR_OUTPUT\n\titf : __SYSTEM.IQueryInterface;\n\tflags : BYTE;\nEND_VAR\nVAR\n\ttail : CONS_REG;\n\thas  : BOOL;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)ab45ef64-8f1b-4c3c-bbac-63450f71d864_Decl_LineIds"
                 }
               }

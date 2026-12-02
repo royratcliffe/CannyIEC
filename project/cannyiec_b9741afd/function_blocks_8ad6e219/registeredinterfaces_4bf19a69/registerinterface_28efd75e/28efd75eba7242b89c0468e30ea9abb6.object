@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Sanity check for input interface. Fail to register if NULL. *)\nIF itf = 0 THEN\n\tRegisterInterface := FALSE;\n\tRETURN;\nEND_IF\n\ntail := heap.collect();\n\n(* Fail to register if no space in the heap. *)\nIF tail = CONS_NIL THEN\n\tRegisterInterface := FALSE;\n\tRETURN;\nEND_IF\n\n(* Register the interface. Add it to the back of the registered\n   interfaces list. *)\nitfs[tail AND CONS_MAX] := itf;\nheap.append(head, tail);\nRegisterInterface := TRUE;\n",
+                  "TextBlobForSerialisation": "(string)unregistered := UnregisterInterface(itf, flags);\n\n(* Sanity check for input interface. Fail to register if NULL. *)\nIF itf = 0 THEN\n\tRegisterInterface := FALSE;\n\tRETURN;\nEND_IF\n\ntail := heap.collect();\n\n(* Fail to register if no space in the heap. *)\nIF tail = CONS_NIL THEN\n\tRegisterInterface := FALSE;\n\tRETURN;\nEND_IF\n\n(* Register the interface. Add it to the back of the registered\n   interfaces list. *)\nitfs[tail AND CONS_MAX] := itf;\nheap.rplaca(tail, flags);\nheap.append(head, tail);\nRegisterInterface := TRUE;\n",
                   "LineInfoPersistence": "(string)28efd75e-ba72-42b8-9c04-68e30ea9abb6_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD RegisterInterface : BOOL\nVAR_INPUT\n\titf : __SYSTEM.IQueryInterface;\nEND_VAR\nVAR\n\ttail : CONS_REG;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD RegisterInterface : BOOL\nVAR_INPUT\n\titf   : __SYSTEM.IQueryInterface;\n\tflags : BYTE := 0;\nEND_VAR\nVAR\n\tunregistered : BOOL;\n\ttail         : CONS_REG;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)28efd75e-ba72-42b8-9c04-68e30ea9abb6_Decl_LineIds"
                 }
               }

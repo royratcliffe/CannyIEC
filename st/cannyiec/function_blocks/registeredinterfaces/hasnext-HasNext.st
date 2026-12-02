@@ -5,6 +5,7 @@ VAR_IN_OUT
 END_VAR
 VAR_OUTPUT
 	itf : __SYSTEM.IQueryInterface;
+	flags : BYTE;
 END_VAR
 VAR
 	tail : CONS_REG;
@@ -22,8 +23,10 @@ has := tail <> CONS_NIL;
 
 IF has THEN
 	itf := itfs[tail AND CONS_MAX];
+	flags := heap.car(tail);
 ELSE
 	itf := 0;
+	flags := 0;
 END_IF
 
 opaque  := tail;

@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)UnregisterInterface := FALSE;\n\nWHILE HasNext(opaque, itf => itfHas) DO\n\tIF itfHas = itf THEN\n\t\titfs[opaque]        := 0;\n\t\tUnregisterInterface := heap.remove(head, opaque);\n\t\tEXIT;\n\tEND_IF\nEND_WHILE\n",
+                  "TextBlobForSerialisation": "(string)UnregisterInterface := FALSE;\n\nWHILE HasNext(opaque, itf => itfHas, flags => flagsHas) DO\n\tIF itfHas = itf AND flagsHas = flags THEN\n\t\titfs[opaque]        := 0;\n\t\tUnregisterInterface := heap.remove(head, opaque);\n\t\tEXIT;\n\tEND_IF\nEND_WHILE\n",
                   "LineInfoPersistence": "(string)1fbeb10b-e3b1-4071-92c0-aaef9016aca4_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD UnregisterInterface : BOOL\nVAR_INPUT\n\titf : __SYSTEM.IQueryInterface;\nEND_VAR\nVAR\n\topaque : USINT := 0;\n\titfHas : __SYSTEM.IQueryInterface;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD UnregisterInterface : BOOL\nVAR_INPUT\n\titf   : __SYSTEM.IQueryInterface;\n\tflags : BYTE := 0;\nEND_VAR\nVAR\n\topaque : USINT := 0;\n\titfHas : __SYSTEM.IQueryInterface;\n\tflagsHas : BYTE;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)1fbeb10b-e3b1-4071-92c0-aaef9016aca4_Decl_LineIds"
                 }
               }
