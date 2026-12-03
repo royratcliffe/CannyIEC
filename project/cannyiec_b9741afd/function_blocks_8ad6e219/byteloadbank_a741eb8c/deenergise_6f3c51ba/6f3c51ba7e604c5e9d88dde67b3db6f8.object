@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)DeEnergise := FALSE;\ntail       := FindBank(bank);\n\nIF tail = CONS_NIL THEN\n\tRETURN;\nEND_IF\n\nload           := ByteBankLoads[tail AND CONS_MAX];\nload.Set_u8    := NOT load.Set_u8;\nload.Reset_u8  := NOT load.Reset_u8;\nDeEnergise     := byteStash.Stash(load) <> 0;\n",
+                  "TextBlobForSerialisation": "(string)DeEnergise := FALSE;\ntail       := FindBank(bank);\n\nIF tail = CONS_NIL THEN\n\tRETURN;\nEND_IF\n\nload          := ByteBankLoads[tail AND CONS_MAX];\nload.Set_u8   := NOT load.Set_u8;\nload.Reset_u8 := NOT load.Reset_u8;\nDeEnergise    := byteStash.Stash(load) <> 0;\n",
                   "LineInfoPersistence": "(string)6f3c51ba-7e60-4c5e-9d88-dde67b3db6f8_Impl_LineIds"
                 }
               }
