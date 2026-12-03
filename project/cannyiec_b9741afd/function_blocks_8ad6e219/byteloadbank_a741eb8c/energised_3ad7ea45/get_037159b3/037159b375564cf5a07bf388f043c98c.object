@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)Energised := longStash.Committed;\n",
+                  "TextBlobForSerialisation": "(string)Energised := byteStash.Committed;\n",
                   "LineInfoPersistence": "(string)037159b3-7556-4cf5-a07b-f388f043c98c_Impl_LineIds"
                 }
               }
