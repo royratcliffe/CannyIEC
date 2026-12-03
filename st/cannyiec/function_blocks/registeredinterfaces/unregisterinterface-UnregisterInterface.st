@@ -5,8 +5,8 @@ VAR_INPUT
 	flags : BYTE := 0;
 END_VAR
 VAR
-	opaque : USINT := 0;
-	itfHas : __SYSTEM.IQueryInterface;
+	opaque   : USINT := 0;
+	itfHas   : __SYSTEM.IQueryInterface;
 	flagsHas : BYTE;
 END_VAR
 
