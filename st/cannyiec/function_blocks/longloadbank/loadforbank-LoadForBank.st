@@ -11,7 +11,7 @@ VAR
 END_VAR
 
 (* --- Implementation --- *)
-(* Add the bank and load to the free heap when a cell is available.
+(* Add the bank and load to the heap when a cell is available.
    Return TRUE only when the load was added. *)
 LoadForBank := FALSE;
 tail        := LongBankLoadHeap.collect();
