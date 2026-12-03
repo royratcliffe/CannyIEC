@@ -34,8 +34,9 @@ Available blocks include:
 - **Data handling:** `BINGED` and `FB_BINGED` delay accepting a changed byte by
   the configured latency. `ByteStash`, `WordStash`, and `LongStash` stage
   byte, word and double-word values and report committed changes. `ConsHeap`
-  manages a fixed-size heap of cons cells and a free list. `LongLoadBank`
-  manages a bank of loads and reports energising and energised bank sets. Its
+  manages a fixed-size heap of cons cells and a free list. `ByteLoadBank` and
+  `LongLoadBank` manage byte- and double-word-sized banks
+  of loads and report energising and energised bank sets. Their
   methods include
   `LoadForBank` and `LoadExclusivelyForBank` to register loads,
   `Energise` and `DeEnergise` to commit or remove a bank's load,
@@ -110,6 +111,13 @@ set when the commit reports at least one changed bit. Call
 into a caller-provided array. `BanksForLoad` scans every registered entry and
 counts banks whose set masks are present and whose reset masks are absent in
 the supplied load value.
+
+#### ByteLoadBank
+
+`ByteLoadBank` provides the same bank registration, staging, commit, and
+matching operations as `LongLoadBank`, using `BYTE` values and `ByteSetReset`
+masks instead of `DWORD` values and `LongSetReset` masks. Registrations use the
+shared `ByteBankLoadHeap` and `ByteBankLoads` globals.
 
 #### Statistical accumulators
 
