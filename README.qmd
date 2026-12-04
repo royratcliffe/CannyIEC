@@ -248,8 +248,9 @@ Available functions include:
   negative. `REPSILONEQ` compares real values within an epsilon.
   `IsTrivalentHolding` and `IsTrivalentKnown` test trivalent states.
 - **Time:** `SysTimeRtcHighResGet` reads the high-resolution RTC and reports
-  its status; `SysTimeRtcHighResSet` sets the current high-resolution RTC
-  time.
+  its status; `SysTimeRtcHighResSet` advances the stored time only when the
+  supplied timestamp is later. Call it early in each PLC cycle to maintain a
+  monotonic high-resolution timestamp.
 
 Library information functions provide generated version data:
 
