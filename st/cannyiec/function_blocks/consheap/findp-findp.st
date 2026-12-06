@@ -24,4 +24,4 @@ WHILE head <> tail DO
 	head := cdr(head);
 END_WHILE
 
-findp := head = CONS_NIL;
+findp := head <> CONS_NIL;
