@@ -1,10 +1,11 @@
 (* --- Interface --- *)
-METHOD findp : BOOL
-VAR_IN_OUT
-	head : CONS_REG;
-END_VAR
+METHOD findp : CONS_REG
 VAR_INPUT
-	tail : CONS_REG;
+	head : CONS_REG;
+	find : CONS_REG;
+END_VAR
+VAR
+	tail : CONS_REG := head;
 END_VAR
 
 (* --- Implementation --- *)
@@ -13,15 +14,16 @@ END_VAR
    is the first element. The head could be CONS_NIL if the list is
    empty.
 
-   Winds the head through the list until it reaches the given tail or
+   Winds through the list until it reaches the given tail or
    the end of the list. Returns the element preceding the tail if found,
    otherwise CONS_NIL. *)
-WHILE head <> tail DO
-	IF head = CONS_NIL THEN
+findp := CONS_NIL;
+
+WHILE tail <> CONS_NIL DO
+	IF head = tail THEN
 		EXIT;
 	END_IF
 
-	head := cdr(head);
+	findp := tail;
+	tail  := cdr(tail);
 END_WHILE
-
-findp := head <> CONS_NIL;

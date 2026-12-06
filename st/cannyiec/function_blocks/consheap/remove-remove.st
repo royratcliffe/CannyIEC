@@ -7,18 +7,26 @@ VAR_INPUT
 	tail : CONS_REG;
 END_VAR
 VAR
+	find : CONS_REG;
 END_VAR
 
 (* --- Implementation --- *)
+remove := FALSE;
+
 IF tail = CONS_NIL THEN
-	remove := FALSE;
 	RETURN;
 END_IF
 
-IF findp(head, tail) THEN
+IF head = tail THEN
 	head := cdr(tail);
 	rplacd(tail, CONS_NIL);
 	remove := TRUE;
 ELSE
-	remove := FALSE;
+	find := findp(head, tail);
+
+	IF find <> CONS_NIL THEN
+		rplacd(find, cdr(tail));
+		rplacd(tail, CONS_NIL);
+		remove := TRUE;
+	END_IF
 END_IF

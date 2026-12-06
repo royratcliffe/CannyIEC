@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF tail = CONS_NIL THEN\n\tremove := FALSE;\n\tRETURN;\nEND_IF\n\nIF findp(head, tail) THEN\n\thead := cdr(tail);\n\trplacd(tail, CONS_NIL);\n\tremove := TRUE;\nELSE\n\tremove := FALSE;\nEND_IF\n",
+                  "TextBlobForSerialisation": "(string)remove := FALSE;\n\nIF tail = CONS_NIL THEN\n\tRETURN;\nEND_IF\n\nIF head = tail THEN\n\thead := cdr(tail);\n\trplacd(tail, CONS_NIL);\n\tremove := TRUE;\nELSE\n\tfind := findp(head, tail);\n\n\tIF find <> CONS_NIL THEN\n\t\trplacd(find, cdr(tail));\n\t\trplacd(tail, CONS_NIL);\n\t\tremove := TRUE;\n\tEND_IF\nEND_IF\n",
                   "LineInfoPersistence": "(string)e70ff30c-061c-4fdc-ab5f-0d3e2c6d3550_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD remove : BOOL\nVAR_IN_OUT\n\thead : CONS_REG;\nEND_VAR\nVAR_INPUT\n\ttail : CONS_REG;\nEND_VAR\nVAR\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD remove : BOOL\nVAR_IN_OUT\n\thead : CONS_REG;\nEND_VAR\nVAR_INPUT\n\ttail : CONS_REG;\nEND_VAR\nVAR\n\tfind : CONS_REG;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)e70ff30c-061c-4fdc-ab5f-0d3e2c6d3550_Decl_LineIds"
                 }
               }

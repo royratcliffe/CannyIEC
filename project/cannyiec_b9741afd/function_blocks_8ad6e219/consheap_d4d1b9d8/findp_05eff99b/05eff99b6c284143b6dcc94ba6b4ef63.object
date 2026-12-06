@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Finds the element in the list that precedes the specified tail\n   element. Returns CONS_NIL if the tail element is not found or if it\n   is the first element. The head could be CONS_NIL if the list is\n   empty.\n\n   Winds the head through the list until it reaches the given tail or\n   the end of the list. Returns the element preceding the tail if found,\n   otherwise CONS_NIL. *)\nWHILE head <> tail DO\n\tIF head = CONS_NIL THEN\n\t\tEXIT;\n\tEND_IF\n\n\thead := cdr(head);\nEND_WHILE\n\nfindp := head <> CONS_NIL;\n",
+                  "TextBlobForSerialisation": "(string)(* Finds the element in the list that precedes the specified tail\n   element. Returns CONS_NIL if the tail element is not found or if it\n   is the first element. The head could be CONS_NIL if the list is\n   empty.\n\n   Winds through the list until it reaches the given tail or\n   the end of the list. Returns the element preceding the tail if found,\n   otherwise CONS_NIL. *)\nfindp := CONS_NIL;\n\nWHILE tail <> CONS_NIL DO\n\tIF head = tail THEN\n\t\tEXIT;\n\tEND_IF\n\n\tfindp := tail;\n\ttail  := cdr(tail);\nEND_WHILE\n",
                   "LineInfoPersistence": "(string)05eff99b-6c28-4143-b6dc-c94ba6b4ef63_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD findp : BOOL\nVAR_IN_OUT\n\thead : CONS_REG;\nEND_VAR\nVAR_INPUT\n\ttail : CONS_REG;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD findp : CONS_REG\nVAR_INPUT\n\thead : CONS_REG;\n\tfind : CONS_REG;\nEND_VAR\nVAR\n\ttail : CONS_REG := head;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)05eff99b-6c28-4143-b6dc-c94ba6b4ef63_Decl_LineIds"
                 }
               }
