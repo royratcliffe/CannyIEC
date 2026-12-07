@@ -42,6 +42,8 @@ Example:
 FUNCTION_BLOCK ByteStash
 VAR_INPUT
 	EN : BOOL;
+	(* Mask to select which bits to commit; 1 = commit, 0 = keep stashed. *)
+	CommitMask_u8 : BYTE := 16#FF;
 END_VAR
 VAR_OUTPUT
 	ENO : BOOL;
@@ -54,7 +56,7 @@ END_VAR
 (* --- Implementation --- *)
 ENO := FALSE;
 IF EN THEN
-	IF Commit() <> BYTE#0 THEN
+	IF Commit(CommitMask_u8) <> BYTE#0 THEN
 		ENO := TRUE;
 	END_IF;
 END_IF;

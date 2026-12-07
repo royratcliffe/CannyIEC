@@ -50,6 +50,8 @@ Revision History:
 FUNCTION_BLOCK LongStash
 VAR_INPUT
 	EN : BOOL; (* Enables commit processing for this scan. *)
+	(* Mask to select which bits to commit; 1 = commit, 0 = keep stashed. *)
+	CommitMask_u32 : DWORD := 16#FFFF_FFFF;
 END_VAR
 VAR_OUTPUT
 	ENO : BOOL; (* Set TRUE when a commit reports one or more changed bits. *)
@@ -61,7 +63,7 @@ END_VAR
 (* --- Implementation --- *)
 ENO := FALSE;
 IF EN THEN
-	IF Commit() <> DWORD#0 THEN
+	IF Commit(CommitMask_u32) <> DWORD#0 THEN
 		ENO := TRUE;
 	END_IF;
 END_IF;

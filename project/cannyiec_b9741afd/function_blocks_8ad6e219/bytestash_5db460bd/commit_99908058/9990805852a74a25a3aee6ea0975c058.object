@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)Commit       := Committing;\nCommitted_u8 := Stashed_u8;\n",
+                  "TextBlobForSerialisation": "(string)Commit := Committing AND Mask_u8;\n(* Update Committed_u8 based on the mask: keep the bits from Committing\n   where the mask is set, and keep the bits from Stashed where the mask is\n   not set. *)\nCommitted_u8 := (Stashed_u8 AND Mask_u8) OR (Committed_u8 AND NOT Mask_u8);\n",
                   "LineInfoPersistence": "(string)99908058-52a7-4a25-a3ae-e6ea0975c058_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD Commit : BYTE\nVAR_INPUT\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD Commit : BYTE\nVAR_INPUT\n\t(* Mask to select which bits to commit; 1 = commit, 0 = keep stashed. *)\n\tMask_u8 : BYTE := 16#FF;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)99908058-52a7-4a25-a3ae-e6ea0975c058_Decl_LineIds"
                 }
               }

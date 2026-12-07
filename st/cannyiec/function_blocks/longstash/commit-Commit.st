@@ -53,7 +53,9 @@ SPDX-License-Identifier: MIT
 *)
 METHOD Commit : DWORD
 VAR_INPUT
+	(* Mask to select which bits to commit; 1 = commit, 0 = keep stashed. *)
+	Mask_u32 : DWORD := 16#FFFF_FFFF;
 END_VAR
 
 (* --- Implementation --- *)
-Commit := WORD_TO_DWORD(Lo_fb.Commit()) OR SHL(WORD_TO_DWORD(Hi_fb.Commit()), 16);
+Commit := WORD_TO_DWORD(Lo_fb.Commit(TO_WORD(Mask_u32))) OR SHL(WORD_TO_DWORD(Hi_fb.Commit(TO_WORD(SHR(Mask_u32, 16)))), 16);
