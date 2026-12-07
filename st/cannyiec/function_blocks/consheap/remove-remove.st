@@ -7,7 +7,7 @@ VAR_INPUT
 	tail : CONS_REG;
 END_VAR
 VAR
-	find : CONS_REG;
+	prev : CONS_REG;
 END_VAR
 
 (* --- Implementation --- *)
@@ -22,10 +22,10 @@ IF head = tail THEN
 	rplacd(tail, CONS_NIL);
 	remove := TRUE;
 ELSE
-	find := findp(head, tail);
+	prev := findp(head, tail);
 
-	IF find <> CONS_NIL THEN
-		rplacd(find, cdr(tail));
+	IF prev <> CONS_NIL THEN
+		rplacd(prev, cdr(tail));
 		rplacd(tail, CONS_NIL);
 		remove := TRUE;
 	END_IF
