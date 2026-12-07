@@ -81,7 +81,10 @@ SPDX-License-Identifier: MIT
 *)
 FUNCTION_BLOCK LongLoadBank
 VAR_INPUT
-	EN : BOOL; (* Enables commit processing for this scan. *)
+	(* Enables commit processing for this scan. *)
+	EN : BOOL;
+	(* Mask to select which bits to energise; 1 = energise, 0 = keep energising. *)
+	Mask_u32 : DWORD := 16#FFFF_FFFF;
 END_VAR
 VAR_OUTPUT
 	ENO : BOOL; (* Set TRUE when a commit reports one or more changed bits. *)
@@ -92,4 +95,4 @@ VAR
 END_VAR
 
 (* --- Implementation --- *)
-longStash(EN := EN, ENO => ENO);
+longStash(EN := EN, CommitMask_u32 := Mask_u32, ENO => ENO);
