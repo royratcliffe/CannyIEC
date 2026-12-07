@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)ec308038-5b81-428b-b9df-8beebcce1fa9",
+          "ParentGuid": "(Guid)d4d1b9d8-5df6-4495-9f75-9af7f06f0979",
+          "Name": "(string)find",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)found := head = tail;\n\nIF NOT found THEN\n\tfound := findp(head, tail) <> CONS_NIL;\nEND_IF\n\nfind := found;\n",
+                  "LineInfoPersistence": "(string)ec308038-5b81-428b-b9df-8beebcce1fa9_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(* Checks whether tail is present in the cons list starting at head.\n   Returns TRUE when head and tail are the same register, or when tail\n   can be found by traversing the list; otherwise returns FALSE. *)\nMETHOD find : BOOL\nVAR_INPUT\n\thead : CONS_REG; (* Register at which to start searching. *)\n\ttail : CONS_REG; (* Register to search for. *)\nEND_VAR\nVAR\n\tfound : BOOL;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)ec308038-5b81-428b-b9df-8beebcce1fa9_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}

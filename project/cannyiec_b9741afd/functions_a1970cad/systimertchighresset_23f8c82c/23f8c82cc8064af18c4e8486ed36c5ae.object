@@ -74,13 +74,13 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)FUNCTION SysTimeRtcHighResSet : BOOL\nVAR_INPUT\n\ttNow : SYSTIME;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(*\n================================================================================\nFunction : SysTimeRtcHighResSet\n\nPurpose:\n    Store a high-resolution RTC timestamp only when it is later than the\n    currently stored timestamp. The timestamp must always advance in time.\n\nApplication:\n    Capture the high-resolution system time early in each PLC cycle.\n\nInputs:\n    tNow - Candidate high-resolution RTC timestamp.\n\nReturn Value:\n    BOOL - TRUE if the stored timestamp was updated; FALSE if tNow was\n           equal to or earlier than the stored timestamp. In practice,\n\t\t   this should never happen. Time runs strictly forward.\n\nAssumptions:\n    - The caller supplies tNow from the platform's high-resolution clock.\n\nLimitations:\n    - The function does not read BODAS system time itself, which would\n      introduce a circular dependency.\n\nExample:\n    On BODAS systems, call this function at the beginning of the cycle,\n    as follows.\n\n    CANNY.SysTimeRtcHighResSet(bds_sys_getTime());\n\nRevision History:\n    ----------------------------------------------------------------------------\n    Date         Version  Author           Description\n    ----------------------------------------------------------------------------\n    04/12/2026   1.0      CannyIEC         Documented existing behaviour\n    ----------------------------------------------------------------------------\n\nSPDX-License-Identifier: MIT\n================================================================================\n*)\nFUNCTION SysTimeRtcHighResSet : BOOL\nVAR_INPUT\n\t(* Candidate high-resolution RTC timestamp. *)\n\ttNow : SYSTIME;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)23f8c82c-c806-4af1-8c4e-8486ed36c5ae_Decl_LineIds"
                 }
               }
             }
           },
-          "UniqueIdGenerator": "(string)82",
+          "UniqueIdGenerator": "(string)247",
           "POULevel": {
             "@Type": "8e575c5b:Enum",
             "@Value": "Standard"

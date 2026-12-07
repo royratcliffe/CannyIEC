@@ -57,13 +57,13 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string){attribute 'qualified_only'}\n{attribute 'strict'}\n(* A proposition's known state. Unknown is distinct from known false. *)\nTYPE Trivalent : (\n\t\tunknown := 0,\n\t\tholding,\n\t\tnot_holding\n\t);\nEND_TYPE\n",
+                  "TextBlobForSerialisation": "(string){attribute 'qualified_only'}\n{attribute 'strict'}\n(* A proposition's situation in Situation Calculus.\n   UDS diagnostic test status mapping:\n\n   +-------------+-------+----------------------------+\n   | State       | Value | UDS test status            |\n   +-------------+-------+----------------------------+\n   | unknown     | 0     | not tested / not available |\n   | holding     | 1     | passed                     |\n   | not_holding | 2     | failed                     |\n   +-------------+-------+----------------------------+\n\n   Unknown is distinct from known false. *)\nTYPE Trivalent : (\n\t\tunknown := 0,\n\t\tholding,\n\t\tnot_holding\n\t);\nEND_TYPE\n",
                   "LineInfoPersistence": "(string)de08433b-637a-4b79-8298-5d875142e611_Decl_LineIds"
                 }
               }
             }
           },
-          "UniqueIdGenerator": "(string)183"
+          "UniqueIdGenerator": "(string)233"
         }
       },
       "TypeInfos": {
