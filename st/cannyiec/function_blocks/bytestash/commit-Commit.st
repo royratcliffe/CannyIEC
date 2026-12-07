@@ -7,7 +7,7 @@ END_VAR
 
 (* --- Implementation --- *)
 Commit := Committing AND Mask_u8;
-(* Update Committed_u8 based on the mask: keep the bits from Committing
-   where the mask is set, and keep the bits from Stashed where the mask is
-   not set. *)
+(* Update Committed_u8 based on the mask: keep the bits from the stashed
+   where the mask is set, and keep the bits from committed where the
+   mask is not set. *)
 Committed_u8 := (Stashed_u8 AND Mask_u8) OR (Committed_u8 AND NOT Mask_u8);
