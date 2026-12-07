@@ -12,11 +12,13 @@ Application:
     staged value.
 
 Operation:
-    1. Commit the low and high WordStash values.
-    2. Reassemble their change masks in their original DWORD positions.
+    1. Commit the low and high WordStash values using the corresponding halves
+       of Mask_u32.
+    2. Reassemble their masked change masks in their original DWORD positions.
 
 Inputs:
-    None.
+    Mask_u32 - Selects bits to commit; 1 commits the stashed bit, while 0
+               leaves the committed bit unchanged. Defaults to all bits set.
 
 Outputs:
     None.
@@ -25,7 +27,8 @@ InOut:
     None.
 
 Return Value:
-    DWORD - XOR mask of the staged and previously committed values.
+    DWORD - Mask of changed bits that were selected for commit. Unselected
+            bits are zero.
 
 Assumptions:
     - The LongStash instance retains its staged and committed values between

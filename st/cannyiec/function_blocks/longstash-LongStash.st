@@ -14,10 +14,14 @@ Operation:
        method-specific meanings.
     2. When EN is TRUE, Commit compares the stashed DWORD with the previously
        committed DWORD and stores the new committed value.
-    3. ENO is set TRUE when Commit reports a non-zero changed-bit mask.
+    3. ENO is set TRUE when Commit reports a non-zero changed-bit mask, and is
+       otherwise cleared each scan.
 
 Inputs:
-    EN  - Enables commit processing for this scan.
+    EN             - Enables commit processing for this scan.
+    CommitMask_u32 - Selects bits to commit; 1 commits the stashed bit, while
+                     0 leaves the committed bit unchanged. Defaults to all
+                     bits set.
 
 Outputs:
     ENO - Set TRUE when a commit reports one or more changed bits.
@@ -27,8 +31,6 @@ Assumptions:
     - The function block instance retains its state between calls.
 
 Limitations:
-    - ENO is not cleared when EN is FALSE or when a later commit reports no
-      changes; it remains TRUE once set.
     - ENO reports whether any bit changed, not which bits changed. Call Commit
       directly instead of relying on the EN-gated commit when the DWORD mask
       is required.
