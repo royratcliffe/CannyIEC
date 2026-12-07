@@ -2,14 +2,14 @@
 METHOD findp : CONS_REG
 VAR_INPUT
 	head : CONS_REG;
-	find : CONS_REG;
+	some : CONS_REG;
 END_VAR
 VAR
 	tail : CONS_REG := head;
 END_VAR
 
 (* --- Implementation --- *)
-(* Finds the element in the list that precedes the specified "find"
+(* Finds the element in the list that precedes the "some"
    target element. Returns CONS_NIL if not found or if it is the first
    element. The head could be CONS_NIL if the list is empty.
 
@@ -19,7 +19,7 @@ END_VAR
 findp := CONS_NIL;
 
 WHILE tail <> CONS_NIL DO
-	IF find = tail THEN
+	IF some = tail THEN
 		EXIT;
 	END_IF
 

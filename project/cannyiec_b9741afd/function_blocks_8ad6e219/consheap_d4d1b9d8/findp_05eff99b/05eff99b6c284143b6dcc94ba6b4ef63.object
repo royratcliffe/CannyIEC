@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Finds the element in the list that precedes the specified \"find\"\n   target element. Returns CONS_NIL if not found or if it is the first\n   element. The head could be CONS_NIL if the list is empty.\n\n   Winds through the list until it reaches the given element or the end\n   of the list. Returns the element preceding the found element if\n   found, otherwise CONS_NIL. *)\nfindp := CONS_NIL;\n\nWHILE tail <> CONS_NIL DO\n\tIF find = tail THEN\n\t\tEXIT;\n\tEND_IF\n\n\tfindp := tail;\n\ttail  := cdr(tail);\nEND_WHILE\n\nIF tail = CONS_NIL THEN\n\tfindp := CONS_NIL;\nEND_IF\n",
+                  "TextBlobForSerialisation": "(string)(* Finds the element in the list that precedes the \"some\"\n   target element. Returns CONS_NIL if not found or if it is the first\n   element. The head could be CONS_NIL if the list is empty.\n\n   Winds through the list until it reaches the given element or the end\n   of the list. Returns the element preceding the found element if\n   found, otherwise CONS_NIL. *)\nfindp := CONS_NIL;\n\nWHILE tail <> CONS_NIL DO\n\tIF some = tail THEN\n\t\tEXIT;\n\tEND_IF\n\n\tfindp := tail;\n\ttail  := cdr(tail);\nEND_WHILE\n\nIF tail = CONS_NIL THEN\n\tfindp := CONS_NIL;\nEND_IF\n",
                   "LineInfoPersistence": "(string)05eff99b-6c28-4143-b6dc-c94ba6b4ef63_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD findp : CONS_REG\nVAR_INPUT\n\thead : CONS_REG;\n\tfind : CONS_REG;\nEND_VAR\nVAR\n\ttail : CONS_REG := head;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD findp : CONS_REG\nVAR_INPUT\n\thead : CONS_REG;\n\tsome : CONS_REG;\nEND_VAR\nVAR\n\ttail : CONS_REG := head;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)05eff99b-6c28-4143-b6dc-c94ba6b4ef63_Decl_LineIds"
                 }
               }
