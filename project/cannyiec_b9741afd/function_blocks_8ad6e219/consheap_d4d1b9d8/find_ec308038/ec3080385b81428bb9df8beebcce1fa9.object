@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD find : BOOL\nVAR_INPUT\n\thead : CONS_REG;\n\ttail : CONS_REG;\nEND_VAR\nVAR\n\tfound : BOOL;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(* Checks whether tail is present in the cons list starting at head.\n   Returns TRUE when head and tail are the same register, or when tail\n   can be found by traversing the list; otherwise returns FALSE. *)\nMETHOD find : BOOL\nVAR_INPUT\n\thead : CONS_REG; (* Register at which to start searching. *)\n\ttail : CONS_REG; (* Register to search for. *)\nEND_VAR\nVAR\n\tfound : BOOL;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)ec308038-5b81-428b-b9df-8beebcce1fa9_Decl_LineIds"
                 }
               }
