@@ -12,8 +12,8 @@ Application:
 Operation:
     1. Stash, Set, and Reset update the stashed DWORD; their return values have
        method-specific meanings.
-    2. When EN is TRUE, Commit compares the stashed DWORD with the previously
-       committed DWORD and stores the new committed value.
+    2. When EN is TRUE, Commit compares the selected stashed bits with the
+       previously committed DWORD and updates only those committed bits.
     3. ENO is set TRUE when Commit reports a non-zero changed-bit mask, and is
        otherwise cleared each scan.
 

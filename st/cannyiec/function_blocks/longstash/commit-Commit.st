@@ -4,12 +4,12 @@
 Function Block Method : LongStash.Commit
 
 Purpose:
-    Commits the staged DWORD value and reports the bits that differ from the
-    previously committed value.
+    Commits selected bits of the staged DWORD and reports the selected bits
+    that differ from the previously committed value.
 
 Application:
-    Use to obtain the change mask and advance the committed value to the current
-    staged value.
+    Use to obtain the change mask and advance the selected committed bits to
+    their staged values.
 
 Operation:
     1. Commit the low and high WordStash values using the corresponding halves
@@ -35,8 +35,9 @@ Assumptions:
       calls.
 
 Limitations:
-    - Calling Commit updates the committed value; a subsequent call without
-      further staging changes returns DWORD#0.
+    - Changes to unselected bits remain pending. A later call with a mask that
+      selects those bits can report them even if no further staging changes
+      occur.
 
 Dependencies:
     - WordStash.Commit method.

@@ -12,12 +12,16 @@ Application:
 
 Operation:
     1. Method calls update the internal stashed byte.
-    2. When EN is TRUE, Commit compares the stashed byte with the previously
-       committed byte and stores the new committed value.
-    3. ENO is set TRUE when Commit reports a non-zero XOR difference.
+    2. When EN is TRUE, Commit compares the selected stashed bits with the
+       previously committed byte and updates only those committed bits.
+    3. ENO is set TRUE when Commit reports a non-zero changed-bit mask, and is
+       otherwise cleared each scan.
 
 Inputs:
-    EN  - Enables commit processing for this scan.
+    EN            - Enables commit processing for this scan.
+    CommitMask_u8 - Selects bits to commit; 1 commits the stashed bit, while
+                    0 leaves the committed bit unchanged. Defaults to all
+                    bits set.
 
 Outputs:
     ENO - Set TRUE when a commit reports a changed byte.
@@ -27,9 +31,8 @@ Assumptions:
     - The function block instance retains its state between calls.
 
 Limitations:
-    - ENO is not cleared when EN is FALSE or when a later commit reports no
-      change; it remains TRUE once set.
-    - ENO indicates whether the byte changed, not which individual bits changed.
+    - ENO indicates whether any selected bit changed, not which individual
+      bits changed.
 
 Dependencies:
     - ByteSetReset structure for the Stash method input.
