@@ -17,6 +17,6 @@ IF tail = CONS_NIL THEN
 END_IF
 
 load           := LongBankLoads[tail AND CONS_MAX];
-load.Set_u32   := NOT load.Set_u32;
-load.Reset_u32 := NOT load.Reset_u32;
+load.Set_u32   := NOT load.Reset_u32;
+load.Reset_u32 := NOT load.Set_u32;
 DeEnergise     := longStash.Stash(load) <> 0;
