@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Initialise failure as the default result. *)\nDeEnergise := FALSE;\n(* Resolve the bank to its registry entry. *)\ntail       := FindBank(bank);\n\n(* An unknown bank cannot be de-energised. *)\nIF tail = CONS_NIL THEN\n\tRETURN;\nEND_IF\n\n(* Read the bank load pattern and invert both 32-bit request halves. *)\nload             := LongBankLoads[tail AND CONS_MAX];\nunload.Set_u32   := NOT load.Reset_u32;\nunload.Reset_u32 := NOT load.Set_u32;\n(* Submit the unload request and report whether at least one bit was stashed. *)\nDeEnergise       := longStash.Stash(unload) <> 0;\n",
+                  "TextBlobForSerialisation": "(string)(* Initialise failure as the default result. *)\nDeEnergise := FALSE;\n(* Resolve the bank to its registry entry. *)\ntail := FindBank(bank);\n\n(* An unknown bank cannot be de-energised. *)\nIF tail = CONS_NIL THEN\n\tRETURN;\nEND_IF\n\n(* Read the bank load pattern and invert both 32-bit request halves. *)\nload             := LongBankLoads[tail AND CONS_MAX];\nunload.Set_u32   := NOT load.Reset_u32;\nunload.Reset_u32 := NOT load.Set_u32;\n(* Submit the unload request and report whether at least one bit was stashed. *)\nDeEnergise := longStash.Stash(unload) <> 0;\n",
                   "LineInfoPersistence": "(string)d4d8e3ae-bdfd-4b6e-b036-7a8651b6a5b3_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(*\n============================================================================\nMethod : DeEnergise\n\nPurpose:\n    Reverses the load request for the specified bank and submits the resulting\n    unload request to the long stash.\n\nOperation:\n    The bank is located in the load-bank list. If it is not present, the method\n    returns FALSE. Otherwise, the set and reset values for the bank are\n    exchanged and stashed as an unload request.\n============================================================================\n*)\nMETHOD DeEnergise : BOOL\nVAR_INPUT\n\t/// Bank whose load request is to be removed.\n\tbank : LOAD_BANK;\nEND_VAR\nVAR\n\t/// Registry entry identified for the requested bank.\n\ttail         : CONS_REG;\n\t/// Current load request and the derived unload request.\n\tload, unload : LongSetReset;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(*\n============================================================================\nMethod : DeEnergise\n\nPurpose:\n    Reverses the load request for the specified bank and submits the resulting\n    unload request to the long stash.\n\nOperation:\n    The bank is located in the load-bank list. If it is not present, the method\n    returns FALSE. Otherwise, the set and reset values for the bank are\n    exchanged and stashed as an unload request.\n============================================================================\n*)\nMETHOD DeEnergise : BOOL\nVAR_INPUT\n\t/// Bank whose load request is to be removed.\n\tbank : LOAD_BANK;\nEND_VAR\nVAR\n\t/// Registry entry identified for the requested bank.\n\ttail : CONS_REG;\n\t/// Current load request and the derived unload request.\n\tload, unload : LongSetReset;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)d4d8e3ae-bdfd-4b6e-b036-7a8651b6a5b3_Decl_LineIds"
                 }
               }

@@ -20,7 +20,7 @@ VAR_INPUT
 END_VAR
 VAR
 	/// Registry entry identified for the requested bank.
-	tail         : CONS_REG;
+	tail : CONS_REG;
 	/// Current load request and the derived unload request.
 	load, unload : LongSetReset;
 END_VAR
@@ -29,7 +29,7 @@ END_VAR
 (* Initialise failure as the default result. *)
 DeEnergise := FALSE;
 (* Resolve the bank to its registry entry. *)
-tail       := FindBank(bank);
+tail := FindBank(bank);
 
 (* An unknown bank cannot be de-energised. *)
 IF tail = CONS_NIL THEN
@@ -41,4 +41,4 @@ load             := LongBankLoads[tail AND CONS_MAX];
 unload.Set_u32   := NOT load.Reset_u32;
 unload.Reset_u32 := NOT load.Set_u32;
 (* Submit the unload request and report whether at least one bit was stashed. *)
-DeEnergise       := longStash.Stash(unload) <> 0;
+DeEnergise := longStash.Stash(unload) <> 0;
