@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := POLINT;\n\n\tIF Interpolated THEN\n\t\tN := J;\n\tEND_IF\nEND_IF;\n\nInterpolate := Interpolated;\n",
+                  "TextBlobForSerialisation": "(string)IF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\tN := J;\n\t\tPol := TRUE;\n\tELSE\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF;\n\nInterpolate := Interpolated;\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Impl_LineIds"
                 }
               }
