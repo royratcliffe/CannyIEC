@@ -7,15 +7,19 @@ VAR_INPUT
 	Ordinate : LREAL;
 END_VAR
 VAR
-	J : DINT := N + 1;
+	J            : DINT := N + 1;
+	Interpolated : BOOL := FALSE;
 END_VAR
 
 (* --- Implementation --- *)
 IF (J >= 1) AND (J <= POLDIM) THEN
-	N := J;
-	X[J] := Abscissa;
-	Y[J] := Ordinate;
-	Interpolate := POLINT;
-ELSE
-	Interpolate := FALSE;
+	X[J]         := Abscissa;
+	Y[J]         := Ordinate;
+	Interpolated := POLINT;
+
+	IF Interpolated THEN
+		N := J;
+	END_IF
 END_IF;
+
+Interpolate := Interpolated;

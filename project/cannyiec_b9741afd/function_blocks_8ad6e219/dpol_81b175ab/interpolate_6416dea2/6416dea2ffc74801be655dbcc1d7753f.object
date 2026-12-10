@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF (J >= 1) AND (J <= POLDIM) THEN\n\tN := J;\n\tX[J] := Abscissa;\n\tY[J] := Ordinate;\n\tInterpolate := POLINT;\nELSE\n\tInterpolate := FALSE;\nEND_IF;\n",
+                  "TextBlobForSerialisation": "(string)IF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := POLINT;\n\n\tIF Interpolated THEN\n\t\tN := J;\n\tEND_IF\nEND_IF;\n\nInterpolate := Interpolated;\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD Interpolate : BOOL\nVAR_INPUT\n\t(* Abscissa at which the interpolating polynomial is evaluated *)\n\tAbscissa : LREAL;\n\t(* Polynomial value at abscissa *)\n\tOrdinate : LREAL;\nEND_VAR\nVAR\n\tJ : DINT := N + 1;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)METHOD Interpolate : BOOL\nVAR_INPUT\n\t(* Abscissa at which the interpolating polynomial is evaluated *)\n\tAbscissa : LREAL;\n\t(* Polynomial value at abscissa *)\n\tOrdinate : LREAL;\nEND_VAR\nVAR\n\tJ            : DINT := N + 1;\n\tInterpolated : BOOL := FALSE;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Decl_LineIds"
                 }
               }
