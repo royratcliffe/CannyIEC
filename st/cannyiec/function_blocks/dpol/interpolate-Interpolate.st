@@ -4,46 +4,46 @@
 Method : Interpolate
 
 Purpose:
-    Adds a point to the interpolation data and updates the interpolating
-    polynomial when there is room for the new data point.
+    Appends a sample point to the interpolation data and updates the
+    interpolating polynomial when the next array position is in range.
 
 Operation:
-    The next available position is derived from N. The point is stored in X
-    and Y, then DPLINT updates the polynomial coefficients. If interpolation
-    succeeds, N advances to include the new point. If it fails, the last
-    successful polynomial is recalculated.
+    J is the next sample position, derived from N. The candidate abscissa and
+    ordinate are stored in X and Y, then DPLINT rebuilds the coefficients.
+    Success advances N and marks the polynomial valid. Failure recalculates
+    the polynomial for the last successful sample count.
 ============================================================================
 *)
 METHOD Interpolate : BOOL
 VAR_INPUT
-	(* Abscissa at which the new polynomial point is added *)
+	(* Candidate abscissa appended to the sample data *)
 	Abscissa : LREAL;
-	(* Polynomial ordinate at the supplied abscissa *)
+	(* Ordinate corresponding to the candidate abscissa *)
 	Ordinate : LREAL;
 END_VAR
 VAR
-	(* Array index for the next interpolation point *)
+	(* Array index of the candidate sample *)
 	J            : DINT := N + 1;
-	(* TRUE when the new point updates the polynomial successfully *)
+	(* TRUE only when DPLINT accepts the candidate sample *)
 	Interpolated : BOOL := FALSE;
 END_VAR
 
 (* --- Implementation --- *)
-(* Store and interpolate the point only while J is a supported array index. *)
+(* Store the candidate and rebuild its divided-difference coefficients. *)
 IF (J >= 1) AND (J <= POLDIM) THEN
 	X[J]         := Abscissa;
 	Y[J]         := Ordinate;
 	Interpolated := DPLINT(J, X, Y, C);
 
 	IF Interpolated THEN
-		(* Record the new point in the supported data range. *)
+		(* Include the candidate in the supported sample count. *)
 		N := J;
 		Pol := TRUE;
 	ELSE
-		(* Preserve the polynomial for the last successful data range. *)
+		(* Restore the coefficients for the last successful sample count. *)
 		Pol := DPLINT(N, X, Y, C);
 	END_IF
 END_IF;
 
-(* Report whether the polynomial was successfully interpolated with the new point. *)
+(* Report whether the candidate was accepted and added to the polynomial. *)
 Interpolate := Interpolated;
