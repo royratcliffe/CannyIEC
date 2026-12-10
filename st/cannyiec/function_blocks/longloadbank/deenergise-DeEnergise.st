@@ -4,8 +4,8 @@ VAR_INPUT
 	bank : LOAD_BANK;
 END_VAR
 VAR
-	tail : CONS_REG;
-	load : LongSetReset;
+	tail         : CONS_REG;
+	load, unload : LongSetReset;
 END_VAR
 
 (* --- Implementation --- *)
@@ -16,7 +16,7 @@ IF tail = CONS_NIL THEN
 	RETURN;
 END_IF
 
-load           := LongBankLoads[tail AND CONS_MAX];
-load.Set_u32   := NOT load.Reset_u32;
-load.Reset_u32 := NOT load.Set_u32;
-DeEnergise     := longStash.Stash(load) <> 0;
+load             := LongBankLoads[tail AND CONS_MAX];
+unload.Set_u32   := NOT load.Reset_u32;
+unload.Reset_u32 := NOT load.Set_u32;
+DeEnergise       := longStash.Stash(unload) <> 0;
