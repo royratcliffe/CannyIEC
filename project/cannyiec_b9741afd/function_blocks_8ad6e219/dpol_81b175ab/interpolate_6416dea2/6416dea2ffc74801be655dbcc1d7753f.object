@@ -1,0 +1,71 @@
+{
+  "payload": {
+    "meta": {
+      "Graph": {
+        "@Type": "81297157",
+        "@Value": {
+          "Guid": "(Guid)6416dea2-ffc7-4801-be65-5dbcc1d7753f",
+          "ParentGuid": "(Guid)81b175ab-9868-48e0-bc12-600862363690",
+          "Name": "(string)Interpolate",
+          "Properties": {
+            "@Type": "2c41fa04:IDictionary",
+            "@Value": {}
+          },
+          "TypeGuid": "(Guid)f8a58466-d7f6-439f-bbb8-d4600e41d099",
+          "EmbeddedTypeGuids": {
+            "@Type": "[Guid]",
+            "@Value": [
+              "(Guid)a9ed5b7e-75c5-4651-af16-d2c27e98cb94",
+              "(Guid)3b83b776-fb25-43b8-99f2-3c507c9143fc"
+            ]
+          }
+        }
+      },
+      "TypeInfos": {
+        "2c41fa04": "{2c41fa04-1834-41c1-816e-303c7aa2c05b}",
+        "81297157": "{81297157-7ec9-45ce-845e-84cab2b88ade}",
+        "Guid": "System.Guid",
+        "string": "System.String"
+      }
+    },
+    "object": {
+      "Graph": {
+        "@Type": "f8a58466",
+        "@Value": {
+          "Implementation": {
+            "@Type": "3b83b776",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(* Store the candidate and rebuild its divided-difference coefficients. *)\nIF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\t(* Include the candidate in the supported sample count. *)\n\t\tN   := J;\n\t\tPol := TRUE;\n\tELSE\n\t\t(* Restore the coefficients for the last successful sample count. *)\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF\n\n(* Report whether the candidate was accepted and added to the polynomial. *)\nInterpolate := Interpolated;\n",
+                  "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Impl_LineIds"
+                }
+              }
+            }
+          },
+          "Interface": {
+            "@Type": "a9ed5b7e",
+            "@Value": {
+              "TextDocument": {
+                "@Type": "f3878285",
+                "@Value": {
+                  "TextBlobForSerialisation": "(string)(*\n============================================================================\nMethod : Interpolate\n\nPurpose:\n    Appends a sample point to the interpolation data and updates the\n    interpolating polynomial when the next array position is in range.\n\nOperation:\n    J is the next sample position, derived from N. The candidate abscissa and\n    ordinate are stored in X and Y, then DPLINT rebuilds the coefficients.\n    Success advances N and marks the polynomial valid. Failure recalculates\n    the polynomial for the last successful sample count.\n============================================================================\n*)\nMETHOD Interpolate : BOOL\nVAR_INPUT\n\t(* Candidate abscissa appended to the sample data *)\n\tAbscissa : LREAL;\n\t(* Ordinate corresponding to the candidate abscissa *)\n\tOrdinate : LREAL;\nEND_VAR\nVAR\n\t(* Array index of the candidate sample *)\n\tJ : DINT := N + 1;\n\t(* TRUE only when DPLINT accepts the candidate sample *)\n\tInterpolated : BOOL := FALSE;\nEND_VAR\n",
+                  "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Decl_LineIds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TypeInfos": {
+        "3b83b776": "{3b83b776-fb25-43b8-99f2-3c507c9143fc}",
+        "a9ed5b7e": "{a9ed5b7e-75c5-4651-af16-d2c27e98cb94}",
+        "f3878285": "{f3878285-8e4f-490b-bb1b-9acbb7eb04db}",
+        "f8a58466": "{f8a58466-d7f6-439f-bbb8-d4600e41d099}",
+        "string": "System.String"
+      }
+    }
+  },
+  "FormatVersion": "1.0"
+}
