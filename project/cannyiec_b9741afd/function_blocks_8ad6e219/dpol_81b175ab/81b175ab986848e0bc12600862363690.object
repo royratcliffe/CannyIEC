@@ -62,7 +62,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF EN AND Pol THEN\n\tENO := POLYVL(XX, Ordinate => YY);\nELSE\n\tENO := FALSE;\nEND_IF;\n",
+                  "TextBlobForSerialisation": "(string)IF EN AND Pol THEN\n\tENO := POLYVL(XX, Ordinate => YY);\nELSE\n\tENO := FALSE;\nEND_IF\n",
                   "LineInfoPersistence": "(string)81b175ab-9868-48e0-bc12-600862363690_Impl_LineIds"
                 }
               }
@@ -80,7 +80,7 @@
               }
             }
           },
-          "UniqueIdGenerator": "(string)158",
+          "UniqueIdGenerator": "(string)163",
           "POULevel": {
             "@Type": "8e575c5b:Enum",
             "@Value": "Standard"

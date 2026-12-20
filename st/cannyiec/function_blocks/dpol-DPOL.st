@@ -29,4 +29,4 @@ IF EN AND Pol THEN
 	ENO := POLYVL(XX, Ordinate => YY);
 ELSE
 	ENO := FALSE;
-END_IF;
+END_IF

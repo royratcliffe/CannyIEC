@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(* Store the candidate and rebuild its divided-difference coefficients. *)\nIF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\t(* Include the candidate in the supported sample count. *)\n\t\tN   := J;\n\t\tPol := TRUE;\n\tELSE\n\t\t(* Restore the coefficients for the last successful sample count. *)\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF;\n\n(* Report whether the candidate was accepted and added to the polynomial. *)\nInterpolate := Interpolated;\n",
+                  "TextBlobForSerialisation": "(string)(* Store the candidate and rebuild its divided-difference coefficients. *)\nIF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\t(* Include the candidate in the supported sample count. *)\n\t\tN   := J;\n\t\tPol := TRUE;\n\tELSE\n\t\t(* Restore the coefficients for the last successful sample count. *)\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF\n\n(* Report whether the candidate was accepted and added to the polynomial. *)\nInterpolate := Interpolated;\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Impl_LineIds"
                 }
               }

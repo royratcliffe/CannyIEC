@@ -43,7 +43,7 @@ IF (J >= 1) AND (J <= POLDIM) THEN
 		(* Restore the coefficients for the last successful sample count. *)
 		Pol := DPLINT(N, X, Y, C);
 	END_IF
-END_IF;
+END_IF
 
 (* Report whether the candidate was accepted and added to the polynomial. *)
 Interpolate := Interpolated;
