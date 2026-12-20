@@ -23,7 +23,7 @@ VAR_INPUT
 END_VAR
 VAR
 	(* Array index of the candidate sample *)
-	J            : DINT := N + 1;
+	J : DINT := N + 1;
 	(* TRUE only when DPLINT accepts the candidate sample *)
 	Interpolated : BOOL := FALSE;
 END_VAR
@@ -37,7 +37,7 @@ IF (J >= 1) AND (J <= POLDIM) THEN
 
 	IF Interpolated THEN
 		(* Include the candidate in the supported sample count. *)
-		N := J;
+		N   := J;
 		Pol := TRUE;
 	ELSE
 		(* Restore the coefficients for the last successful sample count. *)

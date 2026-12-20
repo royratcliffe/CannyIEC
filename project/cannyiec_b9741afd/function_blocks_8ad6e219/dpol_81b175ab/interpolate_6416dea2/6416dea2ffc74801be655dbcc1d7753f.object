@@ -38,7 +38,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\tN := J;\n\t\tPol := TRUE;\n\tELSE\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF;\n\nInterpolate := Interpolated;\n",
+                  "TextBlobForSerialisation": "(string)(* Store the candidate and rebuild its divided-difference coefficients. *)\nIF (J >= 1) AND (J <= POLDIM) THEN\n\tX[J]         := Abscissa;\n\tY[J]         := Ordinate;\n\tInterpolated := DPLINT(J, X, Y, C);\n\n\tIF Interpolated THEN\n\t\t(* Include the candidate in the supported sample count. *)\n\t\tN   := J;\n\t\tPol := TRUE;\n\tELSE\n\t\t(* Restore the coefficients for the last successful sample count. *)\n\t\tPol := DPLINT(N, X, Y, C);\n\tEND_IF\nEND_IF;\n\n(* Report whether the candidate was accepted and added to the polynomial. *)\nInterpolate := Interpolated;\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Impl_LineIds"
                 }
               }
@@ -50,7 +50,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)METHOD Interpolate : BOOL\nVAR_INPUT\n\t(* Abscissa at which the interpolating polynomial is evaluated *)\n\tAbscissa : LREAL;\n\t(* Polynomial value at abscissa *)\n\tOrdinate : LREAL;\nEND_VAR\nVAR\n\tJ            : DINT := N + 1;\n\tInterpolated : BOOL := FALSE;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(*\n============================================================================\nMethod : Interpolate\n\nPurpose:\n    Appends a sample point to the interpolation data and updates the\n    interpolating polynomial when the next array position is in range.\n\nOperation:\n    J is the next sample position, derived from N. The candidate abscissa and\n    ordinate are stored in X and Y, then DPLINT rebuilds the coefficients.\n    Success advances N and marks the polynomial valid. Failure recalculates\n    the polynomial for the last successful sample count.\n============================================================================\n*)\nMETHOD Interpolate : BOOL\nVAR_INPUT\n\t(* Candidate abscissa appended to the sample data *)\n\tAbscissa : LREAL;\n\t(* Ordinate corresponding to the candidate abscissa *)\n\tOrdinate : LREAL;\nEND_VAR\nVAR\n\t(* Array index of the candidate sample *)\n\tJ : DINT := N + 1;\n\t(* TRUE only when DPLINT accepts the candidate sample *)\n\tInterpolated : BOOL := FALSE;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)6416dea2-ffc7-4801-be65-5dbcc1d7753f_Decl_LineIds"
                 }
               }
