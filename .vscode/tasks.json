@@ -78,9 +78,52 @@
       ]
     },
     {
+      "label": "list CODESYS profiles",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Get-ChildItem 'C:\\Program Files\\CODESYS 3.5.22.60\\CODESYS\\Profiles' -File -Filter '*.profile*' -ErrorAction Stop | ForEach-Object { $_.Name -replace '\\.profile(\\.xml)?$', '' }"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "export_plcopen",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "scripts/export_plcopen.py",
+        "--project",
+        "${input:codesysProject}",
+        "--output",
+        "${input:plcopenOutput}",
+        "--verbose"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
       "label": "remove .gitignore",
       "type": "shell",
       "command": "if (Test-Path -LiteralPath .gitignore) { Remove-Item -LiteralPath .gitignore }"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "codesysProject",
+      "type": "promptString",
+      "description": "CODESYS project",
+      "default": "..\\CannyIEC.library"
+    },
+    {
+      "id": "plcopenOutput",
+      "type": "promptString",
+      "description": "PLCopen XML output",
+      "default": "${workspaceFolder}/CannyIEC.xml"
     }
   ]
 }
