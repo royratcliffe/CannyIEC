@@ -78,17 +78,6 @@
       ]
     },
     {
-      "label": "list CODESYS profiles",
-      "type": "process",
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-Command",
-        "Get-ChildItem 'C:\\Program Files\\CODESYS 3.5.22.60\\CODESYS\\Profiles' -File -Filter '*.profile*' -ErrorAction Stop | ForEach-Object { $_.Name -replace '\\.profile(\\.xml)?$', '' }"
-      ],
-      "problemMatcher": []
-    },
-    {
       "label": "export_plcopen",
       "type": "process",
       "command": "python",
