@@ -34,7 +34,19 @@ jobs:
         shell: pwsh
         env:
           CODESYS_EXE: ${{ steps.codesys.outputs.codesys-executable }}
+          CODESYS_INSTALLATION_INFO: ${{ steps.codesys.outputs.installation-info-file-path }}
         run: |
+          # The named instance contains the scripting plug-in; --profile alone does not select it.
+          if (-not $env:CODESYS_INSTALLATION_INFO -or
+              -not (Test-Path -LiteralPath $env:CODESYS_INSTALLATION_INFO -PathType Leaf)) {
+            throw 'The CODESYS setup action did not provide installation metadata.'
+          }
+          $installation = Get-Content -LiteralPath $env:CODESYS_INSTALLATION_INFO -Raw | ConvertFrom-Json
+          $instancePath = $installation.InstallationPath
+          if (-not $instancePath -or -not (Test-Path -LiteralPath $instancePath -PathType Container)) {
+            throw "CODESYS instance directory not found in installation metadata: '$instancePath'."
+          }
+
           $base = Join-Path $env:RUNNER_TEMP ("codesys-smoke-" + [guid]::NewGuid())
           $script = "$base.py"
           $env:CODESYS_SMOKE_RESULT = "$base.ok"
@@ -50,6 +62,7 @@ jobs:
           $arguments = @(
             '--noUI'
             '--profile="CODESYS V3.5 SP22 Patch 6"'
+            "--additionalfolder=`"$instancePath`""
             "--runscript=`"$script`""
           )
           $process = Start-Process -FilePath $env:CODESYS_EXE `
