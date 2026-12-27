@@ -1,0 +1,36 @@
+name: Test with matiec
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-matiec:
+    uses: ./.github/workflows/build-matiec.yml
+
+  test:
+    needs: build-matiec
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download matiec
+        uses: actions/download-artifact@v4
+        with:
+          name: matiec-linux-x86_64
+          path: ${{ runner.temp }}/matiec-download
+
+      - name: Unpack matiec
+        run: |
+          mkdir -p "$RUNNER_TEMP/matiec"
+          tar -xzf "$RUNNER_TEMP/matiec-download/matiec-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/matiec"
+
+      - name: Compile and run Structured Text tests
+        run: bash tests/matiec/run.sh "$RUNNER_TEMP/matiec"
