@@ -1,6 +1,14 @@
 name: Test CODESYS headless
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    paths:
+      - .github/workflows/test-codesys.yml
+  pull_request:
+    paths:
+      - .github/workflows/test-codesys.yml
 
 permissions: {}
 
