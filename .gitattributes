@@ -18,6 +18,9 @@
 # hook writes LF consistently.
 *.object text eol=lf
 
+# Shell scripts must remain executable by Unix shells on all platforms.
+*.sh text eol=lf
+
 # Treat PDF and PNG files as binaries
 *.pdf -text
 *.png -text
