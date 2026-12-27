@@ -288,6 +288,26 @@ templates.
 Every Structured Text source under `st/` carries the MIT SPDX identifier
 `SPDX-License-Identifier: MIT`.
 
+## Structured Text Tests
+
+The matiec workflow builds the pinned compiler and runs executable tests for
+`DIF`, `FirstCycle`, `ISIGNBIT` and `LowPass_s32`. It assembles source fragments
+from `st/` with the per-unit tests in `tests/matiec/` into one IEC program,
+removing static-analysis attributes from the temporary copy, then compiles
+and runs the generated C. This is a focused subset, not a test of the
+entire CODESYS library; matiec does not support all CODESYS extensions.
+
+With Docker running in Linux container mode, select **Test with matiec
+(Docker)** in VS Code's **Tasks: Run Task** picker. The task builds the pinned
+compiler in a disposable Ubuntu container and runs the tests against a
+read-only mount of the workspace.
+
+To run the tests on Linux with a matiec installation and a C compiler:
+
+``` sh
+bash tests/matiec/run.sh /path/to/matiec-installation
+```
+
 ## README Generation
 
 Edit [README.qmd](README.qmd) or [skin.iuml](skin.iuml), then use
