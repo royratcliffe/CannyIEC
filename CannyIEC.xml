@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0200">
-  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 6" creationDateTime="2026-12-21T09:21:25.0333896" />
-  <contentHeader name="CannyIEC Library" version="0.7.0.0" modificationDateTime="2026-12-21T08:32:48.3992939" organization="Roy Ratcliffe" author="Roy Ratcliffe">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 6" creationDateTime="2026-12-27T14:54:04.3196068" />
+  <contentHeader name="CannyIEC Library" version="0.7.0.0" modificationDateTime="2026-12-21T19:58:49.762772" organization="Roy Ratcliffe" author="Roy Ratcliffe">
     <Comment>CannyIEC’s function blocks provide input change and timing detection, first-cycle signaling, symmetric and asymmetric debounce, PT1 analog filtering, and edge-triggered toggle behaviour</Comment>
     <coordinateInfo>
       <fbd>
@@ -201,7 +201,7 @@ END_TYPE
             <values>
               <value name="unknown" value="0" />
               <value name="holding" />
-              <value name="not_holding" />
+              <value name="notHolding" />
             </values>
           </enum>
         </baseType>
@@ -219,19 +219,19 @@ END_TYPE
 (* A proposition's situation in Situation Calculus.
    UDS diagnostic test status mapping:
 
-   +-------------+-------+----------------------------+
-   | State       | Value | UDS test status            |
-   +-------------+-------+----------------------------+
-   | unknown     | 0     | not tested / not available |
-   | holding     | 1     | passed                     |
-   | not_holding | 2     | failed                     |
-   +-------------+-------+----------------------------+
+   +------------+-------+----------------------------+
+   | State      | Value | UDS test status            |
+   +------------+-------+----------------------------+
+   | unknown    | 0     | not tested / not available |
+   | holding    | 1     | passed                     |
+   | notHolding | 2     | failed                     |
+   +------------+-------+----------------------------+
 
    Unknown is distinct from known false. *)
 TYPE Trivalent : (
 		unknown := 0,
 		holding,
-		not_holding
+		notHolding
 	);
 END_TYPE
 </xhtml>
@@ -242,13 +242,13 @@ END_TYPE
           <xhtml xmlns="http://www.w3.org/1999/xhtml"> A proposition's situation in Situation Calculus.
    UDS diagnostic test status mapping:
 
-   +-------------+-------+----------------------------+
-   | State       | Value | UDS test status            |
-   +-------------+-------+----------------------------+
-   | unknown     | 0     | not tested / not available |
-   | holding     | 1     | passed                     |
-   | not_holding | 2     | failed                     |
-   +-------------+-------+----------------------------+
+   +------------+-------+----------------------------+
+   | State      | Value | UDS test status            |
+   +------------+-------+----------------------------+
+   | unknown    | 0     | not tested / not available |
+   | holding    | 1     | passed                     |
+   | notHolding | 2     | failed                     |
+   +------------+-------+----------------------------+
 
    Unknown is distinct from known false. </xhtml>
         </documentation>
@@ -22248,6 +22248,372 @@ VAR_OUTPUT
 END_VAR
 VAR
 	Lo_fb, Hi_fb : ByteStash;
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="Fluent" pouType="functionBlock">
+        <interface>
+          <localVars>
+            <variable name="eTrivalent">
+              <type>
+                <derived name="Trivalent" />
+              </type>
+            </variable>
+            <variable name="tKnownAt">
+              <type>
+                <derived name="SYSTIME" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK Fluent
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+	eTrivalent : Trivalent;
+	tKnownAt   : SYSTIME;
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="Fresh">
+              <interface>
+                <inputVars>
+                  <variable name="xHolds">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">METHOD Fresh
+VAR_INPUT
+	xHolds : BOOL;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </inputVars>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">IF xHolds THEN
+	eTrivalent := Trivalent.holding;
+ELSE
+	eTrivalent := Trivalent.notHolding;
+END_IF
+
+tKnownAt := SysTimeRtcHighRes;
+</xhtml>
+                </ST>
+              </body>
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">METHOD Fresh
+VAR_INPUT
+	xHolds : BOOL;
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="Stale">
+              <interface>
+                <inputVars>
+                  <variable name="tAfter">
+                    <type>
+                      <derived name="SYSTIME" />
+                    </type>
+                  </variable>
+                  <addData>
+                    <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                      <InterfaceAsPlainText>
+                        <xhtml xmlns="http://www.w3.org/1999/xhtml">METHOD Stale
+VAR_INPUT
+	tAfter : SYSTIME;
+END_VAR
+</xhtml>
+                      </InterfaceAsPlainText>
+                    </data>
+                  </addData>
+                </inputVars>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">IF KnownSince &gt;= tAfter THEN
+	eTrivalent := Trivalent.unknown;
+END_IF
+</xhtml>
+                </ST>
+              </body>
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">METHOD Stale
+VAR_INPUT
+	tAfter : SYSTIME;
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+              <addData />
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/property" handleUnknown="implementation">
+            <Property name="KnownSince">
+              <interface>
+                <returnType>
+                  <derived name="SYSTIME" />
+                </returnType>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/accessmodifiers" handleUnknown="implementation">
+                    <AccessModifiers />
+                  </data>
+                </addData>
+              </interface>
+              <GetAccessor>
+                <interface />
+                <body>
+                  <ST>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">KnownSince := SysTimeRtcHighRes - tKnownAt;
+</xhtml>
+                  </ST>
+                </body>
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">VAR
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+                <addData />
+              </GetAccessor>
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">PROPERTY KnownSince : SYSTIME</xhtml>
+              </InterfaceAsPlainText>
+              <addData />
+            </Property>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK Fluent
+VAR_INPUT
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+	eTrivalent : Trivalent;
+	tKnownAt   : SYSTIME;
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="CLK" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="EN">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Enables clock timing. </xhtml>
+              </documentation>
+            </variable>
+            <variable name="PTHI">
+              <type>
+                <TIME />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Duration of the high phase. </xhtml>
+              </documentation>
+            </variable>
+            <variable name="PTLO">
+              <type>
+                <TIME />
+              </type>
+              <initialValue>
+                <simpleValue value="PTHI" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Duration of the low phase. </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(*
+Generates a repeating clock signal with independently configured high and low durations.
+When EN is FALSE, Q holds its last state.
+Truth/state table:
+EN    | Current phase | Q behaviour | Next change
+FALSE | Any           | Hold        | None while disabled
+TRUE  | Low           | FALSE       | TRUE after PTHI
+TRUE  | High          | TRUE        | FALSE after PTLO
+*)
+FUNCTION_BLOCK CLK
+VAR_INPUT
+	EN   : BOOL := TRUE; (* Enables clock timing. *)
+	PTHI : TIME;         (* Duration of the high phase. *)
+	PTLO : TIME := PTHI; (* Duration of the low phase. *)
+END_VAR
+VAR_OUTPUT
+	Q : BOOL; (* Clock output; TRUE during the high phase. *)
+END_VAR
+VAR
+	tHi : TON;
+	tLo : TON;
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="Q">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Clock output; TRUE during the high phase. </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(*
+Generates a repeating clock signal with independently configured high and low durations.
+When EN is FALSE, Q holds its last state.
+Truth/state table:
+EN    | Current phase | Q behaviour | Next change
+FALSE | Any           | Hold        | None while disabled
+TRUE  | Low           | FALSE       | TRUE after PTHI
+TRUE  | High          | TRUE        | FALSE after PTLO
+*)
+FUNCTION_BLOCK CLK
+VAR_INPUT
+	EN   : BOOL := TRUE; (* Enables clock timing. *)
+	PTHI : TIME;         (* Duration of the high phase. *)
+	PTLO : TIME := PTHI; (* Duration of the low phase. *)
+END_VAR
+VAR_OUTPUT
+	Q : BOOL; (* Clock output; TRUE during the high phase. *)
+END_VAR
+VAR
+	tHi : TON;
+	tLo : TON;
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="tHi">
+              <type>
+                <derived name="TON" />
+              </type>
+            </variable>
+            <variable name="tLo">
+              <type>
+                <derived name="TON" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(*
+Generates a repeating clock signal with independently configured high and low durations.
+When EN is FALSE, Q holds its last state.
+Truth/state table:
+EN    | Current phase | Q behaviour | Next change
+FALSE | Any           | Hold        | None while disabled
+TRUE  | Low           | FALSE       | TRUE after PTHI
+TRUE  | High          | TRUE        | FALSE after PTLO
+*)
+FUNCTION_BLOCK CLK
+VAR_INPUT
+	EN   : BOOL := TRUE; (* Enables clock timing. *)
+	PTHI : TIME;         (* Duration of the high phase. *)
+	PTLO : TIME := PTHI; (* Duration of the low phase. *)
+END_VAR
+VAR_OUTPUT
+	Q : BOOL; (* Clock output; TRUE during the high phase. *)
+END_VAR
+VAR
+	tHi : TON;
+	tLo : TON;
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">
+Generates a repeating clock signal with independently configured high and low durations.
+When EN is FALSE, Q holds its last state.
+Truth/state table:
+EN    | Current phase | Q behaviour | Next change
+FALSE | Any           | Hold        | None while disabled
+TRUE  | Low           | FALSE       | TRUE after PTHI
+TRUE  | High          | TRUE        | FALSE after PTLO
+</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF EN THEN
+	tHi(IN := NOT tLo.Q, PT := PTHI);
+	tLo(IN := tHi.Q, PT := PTLO);
+END_IF
+
+Q := tHi.Q;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(*
+Generates a repeating clock signal with independently configured high and low durations.
+When EN is FALSE, Q holds its last state.
+Truth/state table:
+EN    | Current phase | Q behaviour | Next change
+FALSE | Any           | Hold        | None while disabled
+TRUE  | Low           | FALSE       | TRUE after PTHI
+TRUE  | High          | TRUE        | FALSE after PTLO
+*)
+FUNCTION_BLOCK CLK
+VAR_INPUT
+	EN   : BOOL := TRUE; (* Enables clock timing. *)
+	PTHI : TIME;         (* Duration of the high phase. *)
+	PTLO : TIME := PTHI; (* Duration of the low phase. *)
+END_VAR
+VAR_OUTPUT
+	Q : BOOL; (* Clock output; TRUE during the high phase. *)
+END_VAR
+VAR
+	tHi : TON;
+	tLo : TON;
 END_VAR
 </xhtml>
             </InterfaceAsPlainText>
