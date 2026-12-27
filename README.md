@@ -238,6 +238,13 @@ To run the tests on Linux with a matiec installation and a C compiler:
 bash tests/matiec/run.sh /path/to/matiec-installation
 ```
 
+### Headless CODESYS smoke test
+
+On GitHub, select **Actions → Test CODESYS headless → Run workflow**.
+The job installs CODESYS V3.5 SP22 Patch 6 on a GitHub-hosted Windows runner
+and checks that a script runs with `--noUI`. It does not compile CannyIEC
+or connect to a PLC.
+
 ## README Generation
 
 Edit [README.qmd](README.qmd) or [skin.iuml](skin.iuml), then use
