@@ -6,11 +6,16 @@ on:
   push:
     paths:
       - .github/workflows/test-codesys.yml
+      - CannyIEC.xml
+      - tests/codesys/**
   pull_request:
     paths:
       - .github/workflows/test-codesys.yml
+      - CannyIEC.xml
+      - tests/codesys/**
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   smoke-test:
@@ -24,14 +29,21 @@ jobs:
         uses: powerIO-GmbH/action-codesys-setup@ada6c8b668cbee367572d758e58878832a036285 # v1.3.1
         with:
           # The installer takes the SP22 base generation and patch number separately.
-          # Keep these in sync with the --profile argument below.
+          # Keep these in sync with the profile in tests/codesys/run.ps1.
           generation: '3.5.22.0'
           patch: '6'
           architecture: '64'
 
-      - name: Run a script inside CODESYS without the UI
+      - name: Check out regression tests
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          path: source
+
+      - name: Run CannyIEC tests in CODESYS simulation
         timeout-minutes: 5
         shell: pwsh
+        working-directory: source
         env:
           CODESYS_EXE: ${{ steps.codesys.outputs.codesys-executable }}
           CODESYS_INSTALLATION_INFO: ${{ steps.codesys.outputs.installation-info-file-path }}
@@ -43,36 +55,8 @@ jobs:
           }
           $installation = Get-Content -LiteralPath $env:CODESYS_INSTALLATION_INFO -Raw | ConvertFrom-Json
           $instancePath = $installation.InstallationPath
-          if (-not $instancePath -or -not (Test-Path -LiteralPath $instancePath -PathType Container)) {
-            throw "CODESYS instance directory not found in installation metadata: '$instancePath'."
+          if (-not $instancePath) {
+            throw 'CODESYS installation metadata did not specify an instance directory.'
           }
 
-          $base = Join-Path $env:RUNNER_TEMP ("codesys-smoke-" + [guid]::NewGuid())
-          $script = "$base.py"
-          $env:CODESYS_SMOKE_RESULT = "$base.ok"
-
-          @'
-          import os
-
-          system.write_message(Severity.Text, "CODESYS headless script is running")
-          with open(os.environ["CODESYS_SMOKE_RESULT"], "w") as result:
-              result.write("OK")
-          '@ | Set-Content -LiteralPath $script -Encoding ascii
-
-          $arguments = @(
-            '--noUI'
-            '--profile="CODESYS V3.5 SP22 Patch 6"'
-            "--additionalfolder=`"$instancePath`""
-            "--runscript=`"$script`""
-          )
-          $process = Start-Process -FilePath $env:CODESYS_EXE `
-            -ArgumentList $arguments -NoNewWindow -Wait -PassThru
-
-          if ($process.ExitCode -ne 0) {
-            throw "CODESYS exited with code $($process.ExitCode)."
-          }
-          if (-not (Test-Path -LiteralPath $env:CODESYS_SMOKE_RESULT -PathType Leaf) -or
-              (Get-Content -LiteralPath $env:CODESYS_SMOKE_RESULT -Raw) -cne 'OK') {
-            throw 'CODESYS did not complete the headless script.'
-          }
-          Write-Host 'CODESYS headless smoke test passed.'
+          .\tests\codesys\run.ps1 -InstancePath $instancePath
