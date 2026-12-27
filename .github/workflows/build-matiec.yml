@@ -21,7 +21,7 @@ jobs:
         working-directory: matiec
     steps:
       - name: Check out matiec
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           repository: beremiz/matiec
           ref: dd35fae5004b5c678a8e31d0afe96fd504f7166b
@@ -49,7 +49,7 @@ jobs:
         run: tar -C build-native/install -czf matiec-linux-x86_64.tar.gz .
 
       - name: Upload compiler and libraries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: matiec-linux-x86_64
           path: matiec/matiec-linux-x86_64.tar.gz
