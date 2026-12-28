@@ -26,6 +26,8 @@ jobs:
         id: codesys
         # Third-party action maintained by powerIO GmbH; it downloads the vendor's CODESYS Installer.
         # Source and inputs: https://github.com/powerIO-GmbH/action-codesys-setup/tree/v1.3.1
+        # Note, this step automatically installs CODESYS Scripting
+        # support, which is required for running the tests.
         uses: powerIO-GmbH/action-codesys-setup@ada6c8b668cbee367572d758e58878832a036285 # v1.3.1
         with:
           # The installer takes the SP22 base generation and patch number separately.
