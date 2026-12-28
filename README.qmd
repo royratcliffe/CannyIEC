@@ -9,10 +9,13 @@ filters:
 
 <!-- README.md is generated from README.qmd; edit the source instead. -->
 
-# Canny IEC61131
+# Canny IEC 61131
 
 A CODESYS library of IEC 61131-3 function blocks and functions for control,
 timing, data handling and statistics.
+The "Canny" part aims for practically shrewd and efficient handling of
+common control and data tasks in IEC 61131-3: a library of practical PLC
+building blocks.
 
 ## Function Blocks and Functions
 
