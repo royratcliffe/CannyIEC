@@ -7,5 +7,5 @@ END_VAR
 (* --- Implementation --- *)
 GetLibVersion.uiMajor := 0;
 GetLibVersion.uiMinor := 7;
-GetLibVersion.uiServicePack := 0;
+GetLibVersion.uiServicePack := 1;
 GetLibVersion.uiPatch := 0;
