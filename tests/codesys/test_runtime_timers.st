@@ -14,29 +14,29 @@ END_VAR
    elapsed times, not exact scan counts, so scheduling can vary. *)
 now := TIME();
 CASE clockStep OF
-    (* Measure the first rise from the initial disabled call (at least
-       50 ms with PTHI set to 50 ms). Then measure the high phase from
-       rise to fall (at least 80 ms with PTLO set to 80 ms). *)
+    (* Measure the initial low phase from enabling to the first rise
+       (at least PTLO), then the high phase from rise to fall (at least PTHI). *)
     0:
         clock(EN := FALSE, PTHI := T#50MS, PTLO := T#80MS);
         IF clock.Q THEN failures := failures + 1; END_IF;
+        clock(EN := TRUE);
         clockSince := now;
         clockStep := 1;
     1:
         clock(EN := TRUE);
         IF clock.Q THEN
-            IF now - clockSince < T#50MS THEN failures := failures + 1; END_IF;
+            IF now - clockSince < T#80MS THEN failures := failures + 1; END_IF;
             clockSince := now;
             clockStep := 2;
         END_IF;
     2:
         clock(EN := TRUE);
         IF NOT clock.Q THEN
-            IF now - clockSince < T#80MS THEN failures := failures + 1; END_IF;
+            IF now - clockSince < T#50MS THEN failures := failures + 1; END_IF;
             clockStep := 3;
         END_IF;
     (* Disable the clock after it goes high again. Observe it for longer
-       than PTLO to check that a disabled instance holds its output. *)
+       than PTHI to check that a disabled instance holds its output. *)
     3:
         clock(EN := TRUE);
         IF clock.Q THEN

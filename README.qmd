@@ -42,7 +42,9 @@ Available blocks include:
   thresholds; `BangBangControllerWithTimeHysteresis` applies minimum times
   between switches. `PT1` is a first-order filter. `CTUR_TRIG` pulses when
   the count reaches the preset; `CTDR_TRIG` loads the preset and pulses
-  when the count reaches zero.
+  when the count reaches zero. `HeartbeatMonitor` measures heartbeat
+  arrival intervals, jitter and lateness against an expected period, and
+  can flag missing heartbeats with a timeout.
 - **Data handling:** `FB_BINGED` delays accepting a changed byte by the
   configured latency. `ByteStash`, `WordStash`, and `LongStash` stage
   byte, word and double-word values and report committed changes. `ConsHeap`
@@ -109,6 +111,50 @@ xMotorStart := fbAutoStarter.xStart;
 The block has no failure or timeout output. If running feedback never arrives,
 it continues retrying while `xEngage` remains `TRUE`. Timing is limited by the
 PLC task cycle.
+
+#### HeartbeatMonitor
+
+Update the library clock with `SysTimeRtcHighResSet` before calling
+`HeartbeatMonitor`. Use monotonically increasing timestamps in a consistent
+unit, and supply `tExpectedPeriod` and `tTimeout` in that same unit. With the
+timeout enabled, update the clock on every scan, even if no heartbeat arrives.
+Call the block each scan with `xReceived := TRUE` only for a new heartbeat:
+
+```iecst
+(* 100 ms period and 300 ms timeout with a microsecond RTC. *)
+fbHeartbeat(xReceived := xNewHeartbeat, tExpectedPeriod := 100000,
+            tTimeout := 300000);
+```
+
+The first arrival sets the baseline. For each subsequent arrival,
+`xNewSample` is `TRUE` for one call. `tInterval` is the time since the
+previous arrival, `tJitter` is the absolute difference from
+`tExpectedPeriod`, and `tLateBy` is that difference only when the interval
+is longer than expected (zero otherwise). All three outputs use the RTC
+timestamp unit without conversion. With a 100,000 microsecond period, an
+interval of 95,000 gives 5,000 microseconds of jitter and zero lateness;
+an interval of 100,037 gives 37 microseconds for both.
+
+The timing measurements retain the latest sample until `xReset` is set
+or the period is zero (`xInvalidPeriod`). Both clear the measurements
+and baseline.
+
+Set `tTimeout` to a non-zero value to start monitoring on the first scan
+with a valid clock, even if no heartbeat has arrived. `xTimedOut` becomes
+`TRUE` when the elapsed time reaches `tTimeout`. A valid heartbeat clears
+it and restarts the countdown, even if it arrives on the deadline scan.
+Setting `xReset`, a zero period or `tTimeout := 0` (the default) clears
+the timeout and disarms monitoring. A timeout does not clear the last
+sample or its baseline; the next heartbeat still reports the full gap.
+
+If the clock is unset or earlier than either timing baseline,
+`xClockError` is `TRUE` for the current scan and the timeout and
+measurement state are unchanged. A heartbeat timestamp equal to the
+previous accepted one also raises `xClockError` and does not restart the
+countdown. A stalled clock cannot advance the timeout.
+
+Receive events alone cannot reveal true network latency. The measurements
+include timing variation introduced by the receiver's scan cycle.
 
 #### LongLoadBank
 

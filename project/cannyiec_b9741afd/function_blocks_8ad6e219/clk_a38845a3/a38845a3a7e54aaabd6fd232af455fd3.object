@@ -62,7 +62,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)IF EN THEN\n\ttHi(IN := NOT tLo.Q, PT := PTHI);\n\ttLo(IN := tHi.Q, PT := PTLO);\nEND_IF\n\nQ := tHi.Q;\n",
+                  "TextBlobForSerialisation": "(string)IF EN THEN\n\ttHi(IN := NOT tLo.Q, PT := PTLO);\n\ttLo(IN := tHi.Q, PT := PTHI);\nEND_IF\n\nQ := tHi.Q;\n",
                   "LineInfoPersistence": "(string)a38845a3-a7e5-4aaa-bd6f-d232af455fd3_Impl_LineIds"
                 }
               }
@@ -74,7 +74,7 @@
               "TextDocument": {
                 "@Type": "f3878285",
                 "@Value": {
-                  "TextBlobForSerialisation": "(string)(*\nGenerates a repeating clock signal with independently configured high and low durations.\nWhen EN is FALSE, Q holds its last state.\nTruth/state table:\nEN    | Current phase | Q behaviour | Next change\nFALSE | Any           | Hold        | None while disabled\nTRUE  | Low           | FALSE       | TRUE after PTHI\nTRUE  | High          | TRUE        | FALSE after PTLO\n*)\nFUNCTION_BLOCK CLK\nVAR_INPUT\n\tEN   : BOOL := TRUE; (* Enables clock timing. *)\n\tPTHI : TIME;         (* Duration of the high phase. *)\n\tPTLO : TIME := PTHI; (* Duration of the low phase. *)\nEND_VAR\nVAR_OUTPUT\n\tQ : BOOL; (* Clock output; TRUE during the high phase. *)\nEND_VAR\nVAR\n\ttHi : TON;\n\ttLo : TON;\nEND_VAR\n",
+                  "TextBlobForSerialisation": "(string)(*\nGenerates a repeating clock signal with independently configured high and low durations.\nWhen EN is FALSE, Q holds its last state.\nTruth/state table:\nEN    | Current phase | Q behaviour | Next change\nFALSE | Any           | Hold        | None while disabled\nTRUE  | Low           | FALSE       | TRUE after PTLO\nTRUE  | High          | TRUE        | FALSE after PTHI\n*)\nFUNCTION_BLOCK CLK\nVAR_INPUT\n\tEN   : BOOL := TRUE; (* Enables clock timing. *)\n\tPTHI : TIME;         (* Duration of the high phase. *)\n\tPTLO : TIME := PTHI; (* Duration of the low phase. *)\nEND_VAR\nVAR_OUTPUT\n\tQ : BOOL; (* Clock output; TRUE during the high phase. *)\nEND_VAR\nVAR\n\ttHi : TON;\n\ttLo : TON;\nEND_VAR\n",
                   "LineInfoPersistence": "(string)a38845a3-a7e5-4aaa-bd6f-d232af455fd3_Decl_LineIds"
                 }
               }

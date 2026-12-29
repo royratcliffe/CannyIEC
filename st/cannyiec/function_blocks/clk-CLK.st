@@ -5,8 +5,8 @@ When EN is FALSE, Q holds its last state.
 Truth/state table:
 EN    | Current phase | Q behaviour | Next change
 FALSE | Any           | Hold        | None while disabled
-TRUE  | Low           | FALSE       | TRUE after PTHI
-TRUE  | High          | TRUE        | FALSE after PTLO
+TRUE  | Low           | FALSE       | TRUE after PTLO
+TRUE  | High          | TRUE        | FALSE after PTHI
 *)
 FUNCTION_BLOCK CLK
 VAR_INPUT
@@ -24,8 +24,8 @@ END_VAR
 
 (* --- Implementation --- *)
 IF EN THEN
-	tHi(IN := NOT tLo.Q, PT := PTHI);
-	tLo(IN := tHi.Q, PT := PTLO);
+	tHi(IN := NOT tLo.Q, PT := PTLO);
+	tLo(IN := tHi.Q, PT := PTHI);
 END_IF
 
 Q := tHi.Q;
