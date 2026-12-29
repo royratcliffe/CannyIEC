@@ -11,6 +11,9 @@ filters:
 
 # Canny IEC 61131
 
+[![CODESYS tests](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-codesys.yml/badge.svg?branch=master)](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-codesys.yml)
+[![matiec tests](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-matiec.yml/badge.svg?branch=master)](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-matiec.yml)
+
 A CODESYS library of IEC 61131-3 function blocks and functions for control,
 timing, data handling and statistics.
 The "Canny" part aims for practically shrewd and efficient handling of
