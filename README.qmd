@@ -324,7 +324,21 @@ include the cons-cell limit and nil value.
 ## Structured Text Source Synchronisation
 
 The Structured Text under `st/` is kept in sync with the matching CODESYS
-`.object` TextDocument blobs. Extract project sources to `st/` with:
+`.object` TextDocument blobs. The source-update workflow is:
+
+```{.plantuml #st-source-sync alt="Structured Text source synchronisation flow"}
+@startuml
+!include skin.iuml
+start
+:Extract TextDocument blobs\nfrom project/*.object;
+:Edit st/*.st;
+:Preview matching updates\nwith update_st.py --dry-run;
+:Update matching TextDocuments\nin project/*.object;
+stop
+@enduml
+```
+
+Extract project sources to `st/` with:
 
 ```sh
 python scripts/extract_st.py
@@ -343,6 +357,24 @@ templates, `st/fbm.st` for function-block methods and `st/fun.st` for function
 templates.
 
 ## Structured Text Tests
+
+```{.plantuml #test-workflows alt="matiec and CODESYS simulation test workflows"}
+@startuml
+!include skin.iuml
+start
+if (Test target?) then (matiec)
+  :Assemble focused tests\nfrom st/ and tests/matiec/;
+  :Compile generated C;
+  :Run executable tests;
+else (CODESYS simulation)
+  :Import CannyIEC.xml\nas the library;
+  :Import tests/codesys/test_*.st\nas fixtures;
+  :Run fixtures in a 10 ms cyclic task;
+  :Check completion and failures;
+endif
+stop
+@enduml
+```
 
 ### matiec tests
 

@@ -254,7 +254,11 @@ include the cons-cell limit and nil value.
 ## Structured Text Source Synchronisation
 
 The Structured Text under `st/` is kept in sync with the matching CODESYS
-`.object` TextDocument blobs. Extract project sources to `st/` with:
+`.object` TextDocument blobs. The source-update workflow is:
+
+![Structured Text source synchronisation flow](README_files/mediabag/st-source-sync.png)
+
+Extract project sources to `st/` with:
 
 ``` sh
 python scripts/extract_st.py
@@ -273,6 +277,8 @@ templates, `st/fbm.st` for function-block methods and `st/fun.st` for function
 templates.
 
 ## Structured Text Tests
+
+![matiec and CODESYS simulation test workflows](README_files/mediabag/test-workflows.png)
 
 ### matiec tests
 
