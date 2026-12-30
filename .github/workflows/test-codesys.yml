@@ -1,0 +1,64 @@
+name: Test CODESYS headless
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    paths:
+      - .github/workflows/test-codesys.yml
+      - CannyIEC.xml
+      - tests/codesys/**
+  pull_request:
+    paths:
+      - .github/workflows/test-codesys.yml
+      - CannyIEC.xml
+      - tests/codesys/**
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - name: Install CODESYS V3.5 SP22 Patch 6
+        id: codesys
+        # Third-party action maintained by powerIO GmbH; it downloads the vendor's CODESYS Installer.
+        # Source and inputs: https://github.com/powerIO-GmbH/action-codesys-setup/tree/v1.3.1
+        # Note, this step automatically installs CODESYS Scripting
+        # support, which is required for running the tests.
+        uses: powerIO-GmbH/action-codesys-setup@ada6c8b668cbee367572d758e58878832a036285 # v1.3.1
+        with:
+          # The installer takes the SP22 base generation and patch number separately.
+          # Keep these in sync with the profile in tests/codesys/run.ps1.
+          generation: '3.5.22.0'
+          patch: '6'
+          architecture: '64'
+
+      - name: Check out regression tests
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          path: source
+
+      - name: Run CannyIEC tests in CODESYS simulation
+        timeout-minutes: 5
+        shell: pwsh
+        working-directory: source
+        env:
+          CODESYS_EXE: ${{ steps.codesys.outputs.codesys-executable }}
+          CODESYS_INSTALLATION_INFO: ${{ steps.codesys.outputs.installation-info-file-path }}
+        run: |
+          # The named instance contains the scripting plug-in; --profile alone does not select it.
+          if (-not $env:CODESYS_INSTALLATION_INFO -or
+              -not (Test-Path -LiteralPath $env:CODESYS_INSTALLATION_INFO -PathType Leaf)) {
+            throw 'The CODESYS setup action did not provide installation metadata.'
+          }
+          $installation = Get-Content -LiteralPath $env:CODESYS_INSTALLATION_INFO -Raw | ConvertFrom-Json
+          $instancePath = $installation.InstallationPath
+          if (-not $instancePath) {
+            throw 'CODESYS installation metadata did not specify an instance directory.'
+          }
+
+          .\tests\codesys\run.ps1 -InstancePath $instancePath

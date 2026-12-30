@@ -1,0 +1,56 @@
+name: Build matiec
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    paths:
+      - .github/workflows/build-matiec.yml
+  pull_request:
+    paths:
+      - .github/workflows/build-matiec.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: matiec
+    steps:
+      - name: Check out matiec
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: beremiz/matiec
+          ref: dd35fae5004b5c678a8e31d0afe96fd504f7166b
+          path: matiec
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build bison flex
+
+      - name: Configure
+        run: cmake --preset native
+
+      - name: Build
+        run: cmake --build --preset native --parallel 2
+
+      - name: Test
+        run: ctest --preset native
+
+      - name: Install into staging directory
+        run: cmake --install build-native
+
+      - name: Package installation
+        run: tar -C build-native/install -czf matiec-linux-x86_64.tar.gz .
+
+      - name: Upload compiler and libraries
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: matiec-linux-x86_64
+          path: matiec/matiec-linux-x86_64.tar.gz
+          if-no-files-found: error

@@ -78,9 +78,206 @@
       ]
     },
     {
+      "label": "export_plcopen",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "scripts/export_plcopen.py",
+        "--project",
+        "${input:codesysProject}",
+        "--output",
+        "${input:plcopenOutput}",
+        "--verbose"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Test with matiec (Docker)",
+      "group": "test",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "--mount",
+        "type=bind,source=${workspaceFolder},target=/workspace,readonly",
+        "--env",
+        "DEBIAN_FRONTEND=noninteractive",
+        "ubuntu:24.04",
+        "bash",
+        "-ec",
+        // Keep the matiec revision in sync with the build workflow.
+        "apt-get update -qq && apt-get install -y -qq build-essential cmake ninja-build bison flex git && git init -q /tmp/matiec && cd /tmp/matiec && git fetch -q --depth=1 https://github.com/beremiz/matiec.git dd35fae5004b5c678a8e31d0afe96fd504f7166b && git checkout -q --detach FETCH_HEAD && cmake --preset native && cmake --build --preset native --parallel 2 && cmake --install build-native && bash /workspace/tests/matiec/run.sh /tmp/matiec/build-native/install"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test with CODESYS (simulation)",
+      "group": "test",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "tests\\codesys\\run.ps1"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "remove .gitignore",
       "type": "shell",
       "command": "if (Test-Path -LiteralPath .gitignore) { Remove-Item -LiteralPath .gitignore }"
+    },
+    {
+      "label": "Git: Enable filesystem monitor",
+      "type": "process",
+      "command": "git",
+      "args": [
+        "config",
+        "--local",
+        "core.fsmonitor",
+        "true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: Enable untracked cache",
+      "type": "process",
+      "command": "git",
+      "args": [
+        "config",
+        "--local",
+        "core.untrackedCache",
+        "true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: Configure performance settings",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Git: Enable filesystem monitor",
+        "Git: Enable untracked cache"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "run uds_client",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "scripts\\uds_client.py",
+        "--interface",
+        "${input:udsInterface}",
+        "--channel",
+        "${input:udsChannel}",
+        "--extended-id",
+        "--tx-id",
+        "${input:udsTxId}",
+        "--rx-id",
+        "${input:udsRxId}"
+      ],
+      "problemMatcher": [
+        "$python"
+      ]
+    },
+    {
+      "label": "uds_client: write D001",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "scripts\\uds_client.py",
+        "--interface",
+        "${input:udsInterface}",
+        "--channel",
+        "${input:udsChannel}",
+        "--extended-id",
+        "--tx-id",
+        "${input:udsTxId}",
+        "--rx-id",
+        "${input:udsRxId}",
+        "--write-did",
+        "0xd001:${input:didValue}",
+        "--session",
+        "3"
+      ],
+      "problemMatcher": [
+        "$python"
+      ]
+    },
+    {
+      "label": "run tests",
+      "group": "test",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "scripts"
+      ],
+      "problemMatcher": [
+        "$python"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "codesysProject",
+      "type": "promptString",
+      "description": "CODESYS project",
+      "default": "..\\CannyIEC.library"
+    },
+    {
+      "id": "plcopenOutput",
+      "type": "promptString",
+      "description": "PLCopen XML output",
+      "default": "${workspaceFolder}/CannyIEC.xml"
+    },
+    {
+      "id": "didValue",
+      "type": "promptString",
+      "description": "Hexadecimal value to write to DID D001",
+      "default": ""
+    },
+    {
+      "id": "udsInterface",
+      "type": "promptString",
+      "description": "UDS CAN interface",
+      "default": "socketcand"
+    },
+    {
+      "id": "udsChannel",
+      "type": "promptString",
+      "description": "UDS CAN channel",
+      "default": "can0"
+    },
+    {
+      "id": "udsTxId",
+      "type": "promptString",
+      "description": "UDS transmit CAN ID",
+      "default": "0x18da03f3"
+    },
+    {
+      "id": "udsRxId",
+      "type": "promptString",
+      "description": "UDS receive CAN ID",
+      "default": "0x18daf303"
     }
   ]
 }

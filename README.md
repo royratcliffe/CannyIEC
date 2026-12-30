@@ -2,9 +2,16 @@
 
 <!-- README.md is generated from README.qmd; edit the source instead. -->
 
-# Canny IEC61131
+# Canny IEC 61131
 
-CODESYS project workspace.
+[![CODESYS tests](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-codesys.yml/badge.svg?branch=master)](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-codesys.yml)
+[![matiec tests](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-matiec.yml/badge.svg?branch=master)](https://github.com/royratcliffe/CannyIEC/actions/workflows/test-matiec.yml)
+
+A CODESYS library of IEC 61131-3 function blocks and functions for control,
+timing, data handling and statistics.
+The "Canny" part aims for practically shrewd and efficient handling of
+common control and data tasks in IEC 61131-3: a library of practical PLC
+building blocks.
 
 ## Function Blocks and Functions
 
@@ -23,23 +30,26 @@ Available blocks include:
   and fall delays; `SymmetricDebounce` uses one delay for both. `Button`
   adds debounced state and press/release pulses. `WAS` reports a Boolean
   change and its elapsed time; `DIF` detects a change from the previous scan.
-  `FirstCycle` flags the first program cycle, and `FLIP_FLOP` toggles on a
-  rising edge.
+  `FirstCycle` flags the first call to each instance, and `FLIP_FLOP` toggles
+  on a rising edge.
 - **Control and timing:** `AutoStarter` retries timed start commands until
   running feedback arrives or the request is removed.
   `BangBangControllerWithValueHysteresis` switches between separate value
   thresholds; `BangBangControllerWithTimeHysteresis` applies minimum times
-  between switches. `PT1` is a first-order filter. `CTUR_TRIG` and
-  `CTDR_TRIG` count up or down and emit a one-cycle pulse at the preset.
-- **Data handling:** `BINGED` and `FB_BINGED` delay accepting a changed byte by
-  the configured latency. `ByteStash`, `WordStash`, and `LongStash` stage
+  between switches. `PT1` is a first-order filter. `CTUR_TRIG` pulses when
+  the count reaches the preset; `CTDR_TRIG` loads the preset and pulses
+  when the count reaches zero. `HeartbeatMonitor` measures heartbeat
+  arrival intervals, jitter and lateness against an expected period, and
+  can flag missing heartbeats with a timeout.
+- **Data handling:** `FB_BINGED` delays accepting a changed byte by the
+  configured latency. `ByteStash`, `WordStash`, and `LongStash` stage
   byte, word and double-word values and report committed changes. `ConsHeap`
   manages a fixed-size heap of cons cells and a free list. `ByteLoadBank` and
   `LongLoadBank` manage byte- and double-word-sized banks
   of loads and report energising and energised bank sets. Their
   methods include
   `LoadForBank` and `LoadExclusivelyForBank` to register loads,
-  `Energise` and `DeEnergise` to commit or remove a bank's load,
+  `Energise` and `DeEnergise` to stage load and unload requests,
   `BanksForLoad` to find matching banks, and `EnergisingBanks` and
   `EnergisedBanks` to collect banks in each state.
 - **Statistics:** `StatisticalAccumulator_REAL` and
@@ -48,12 +58,12 @@ Available blocks include:
 
 #### ring_buf
 
-`ring_buf` provides fixed-capacity storage through `put_claim`/`put_ack` and
-`get_claim`/`get_ack` method pairs. Claim methods return a contiguous range and
-its offset. An acknowledgement may be partial: it commits only `ack_size`
-elements and releases the unacknowledged remainder so it can be claimed again.
-An `ack_size` greater than the outstanding claim returns `FALSE` without
-changing the claim.
+`ring_buf` manages positions in a fixed-capacity buffer; the caller provides
+the storage. `put_claim` and `get_claim` return the length and offset of a
+contiguous range for writing or reading. Use `put_ack` or `get_ack` to report
+how many elements you used. A partial acknowledgement releases the rest of
+the claim so it can be claimed again. An `ack_size` greater than the
+outstanding claim returns `FALSE` without changing it.
 
 #### AutoStarter
 
@@ -85,6 +95,50 @@ The block has no failure or timeout output. If running feedback never arrives,
 it continues retrying while `xEngage` remains `TRUE`. Timing is limited by the
 PLC task cycle.
 
+#### HeartbeatMonitor
+
+Update the library clock with `SysTimeRtcHighResSet` before calling
+`HeartbeatMonitor`. Use monotonically increasing timestamps in a consistent
+unit, and supply `tExpectedPeriod` and `tTimeout` in that same unit. With the
+timeout enabled, update the clock on every scan, even if no heartbeat arrives.
+Call the block each scan with `xReceived := TRUE` only for a new heartbeat:
+
+``` iecst
+(* 100 ms period and 300 ms timeout with a microsecond RTC. *)
+fbHeartbeat(xReceived := xNewHeartbeat, tExpectedPeriod := 100000,
+            tTimeout := 300000);
+```
+
+The first arrival sets the baseline. For each subsequent arrival,
+`xNewSample` is `TRUE` for one call. `tInterval` is the time since the
+previous arrival, `tJitter` is the absolute difference from
+`tExpectedPeriod`, and `tLateBy` is that difference only when the interval
+is longer than expected (zero otherwise). All three outputs use the RTC
+timestamp unit without conversion. With a 100,000 microsecond period, an
+interval of 95,000 gives 5,000 microseconds of jitter and zero lateness;
+an interval of 100,037 gives 37 microseconds for both.
+
+The timing measurements retain the latest sample until `xReset` is set
+or the period is zero (`xInvalidPeriod`). Both clear the measurements
+and baseline.
+
+Set `tTimeout` to a non-zero value to start monitoring on the first scan
+with a valid clock, even if no heartbeat has arrived. `xTimedOut` becomes
+`TRUE` when the elapsed time reaches `tTimeout`. A valid heartbeat clears
+it and restarts the countdown, even if it arrives on the deadline scan.
+Setting `xReset`, a zero period or `tTimeout := 0` (the default) clears
+the timeout and disarms monitoring. A timeout does not clear the last
+sample or its baseline; the next heartbeat still reports the full gap.
+
+If the clock is unset or earlier than either timing baseline,
+`xClockError` is `TRUE` for the current scan and the timeout and
+measurement state are unchanged. A heartbeat timestamp equal to the
+previous accepted one also raises `xClockError` and does not restart the
+countdown. A stalled clock cannot advance the timeout.
+
+Receive events alone cannot reveal true network latency. The measurements
+include timing variation introduced by the receiver's scan cycle.
+
 #### LongLoadBank
 
 ![LongLoadBank classes and relationships](README_files/mediabag/longloadbank-classes.png)
@@ -99,18 +153,20 @@ Use `LoadForBank` to register a bank and its set/reset masks. It returns
 convenience method: it sets both masks to the supplied bit mask, so the bank
 requires only those bits and excludes conflicting states.
 
-`Energise` finds a registered bank and passes its load mask to `LongStash`.
-`DeEnergise` replaces the masks with their inverse before stashing the
-result. `Energising` exposes the pending value from `LongStash.Committing`,
-whereas `Energised` exposes the last committed value from
-`LongStash.Committed`.
+`Energise` stages a registered bank's masks in `LongStash`. `Reset_u32` is a
+retain mask: a zero clears the corresponding bit before `Set_u32` is applied.
+`DeEnergise` stages the complemented masks with their roles swapped.
 
-The function block processes pending changes when `EN` is `TRUE`. `ENO` is
-set when the commit reports at least one changed bit. Call
-`EnergisingBanks` or `EnergisedBanks` to collect matching bank identifiers
-into a caller-provided array. `BanksForLoad` scans every registered entry and
-counts banks whose set masks are present and whose reset masks are absent in
-the supplied load value.
+When `EN` is `TRUE`, the block commits the bits selected by `Mask_u32`
+(all bits by default). `ENO` is `TRUE` if at least one selected bit changes.
+`Energised` is the committed load; `Energising` is the mask of bits where
+the staged and committed loads differ.
+
+`BanksForLoad` matches a bank if the supplied load contains every bit in
+`Set_u32` and no bits outside `Reset_u32`. It writes as many bank identifiers
+as fit in the caller's array and returns the total number of matches.
+`EnergisingBanks` and `EnergisedBanks` apply that same match to the respective
+property values.
 
 #### ByteLoadBank
 
@@ -177,10 +233,11 @@ Available functions include:
 - **Predicates:** `ISIGNBIT` and `RSIGNBIT` test whether an integer or real is
   negative. `REPSILONEQ` compares real values within an epsilon.
   `IsTrivalentHolding` and `IsTrivalentKnown` test trivalent states.
-- **Time:** `SysTimeRtcHighResGet` reads the high-resolution RTC and reports
-  its status; `SysTimeRtcHighResSet` advances the stored time only when the
-  supplied timestamp is later. Call it early in each PLC cycle to maintain a
-  monotonic high-resolution timestamp.
+- **Time:** `SysTimeRtcHighResGet` returns the stored high-resolution timestamp
+  and reports `ERROR.TIME_OUT` until that timestamp is initialised.
+  `SysTimeRtcHighResSet` accepts a timestamp from the caller only if it is
+  later than the stored value. Supply the platform's clock value early in
+  each PLC cycle; neither function reads the hardware clock.
 
 Library information functions provide generated version data:
 
@@ -197,7 +254,11 @@ include the cons-cell limit and nil value.
 ## Structured Text Source Synchronisation
 
 The Structured Text under `st/` is kept in sync with the matching CODESYS
-`.object` TextDocument blobs. Extract project sources to `st/` with:
+`.object` TextDocument blobs. The source-update workflow is:
+
+![Structured Text source synchronisation flow](README_files/mediabag/st-source-sync.png)
+
+Extract project sources to `st/` with:
 
 ``` sh
 python scripts/extract_st.py
@@ -215,8 +276,87 @@ TextDocument before writing a project object. Use `st/fb.st` for function-block
 templates, `st/fbm.st` for function-block methods and `st/fun.st` for function
 templates.
 
-Every Structured Text source under `st/` carries the MIT SPDX identifier
-`SPDX-License-Identifier: MIT`.
+## Structured Text Tests
+
+![matiec and CODESYS simulation test workflows](README_files/mediabag/test-workflows.png)
+
+### matiec tests
+
+The matiec workflow builds the pinned compiler and runs executable tests for
+`DIF`, `FirstCycle`, `ISIGNBIT` and `LowPass_s32`. It assembles source fragments
+from `st/` with the per-unit tests in `tests/matiec/` into one IEC program,
+removing static-analysis attributes from the temporary copy, then compiles
+and runs the generated C. This is a focused subset, not a test of the
+entire CODESYS library; matiec does not support all CODESYS extensions.
+
+With Docker running in Linux container mode, select **Test with matiec
+(Docker)** in VS Code's **Tasks: Run Task** picker. The task builds the pinned
+compiler in a disposable Ubuntu container and runs the tests against a
+read-only mount of the workspace.
+
+To run the tests on Linux with a matiec installation and a C compiler:
+
+``` sh
+bash tests/matiec/run.sh /path/to/matiec-installation
+```
+
+### CODESYS simulation tests
+
+On Windows, install CODESYS V3.5 SP22 Patch 6 (64-bit) with the Scripting
+package, the Standard and FloatingPointUtils libraries, and PowerShell 7.
+Select **Test with CODESYS (simulation)** in VS Code's **Tasks: Run Task**
+picker, or run this from the repository root:
+
+``` powershell
+pwsh -NoProfile -File tests\codesys\run.ps1
+```
+
+For a non-default installation, set `CODESYS_EXE` to the executable path.
+If you are not using the default CODESYS instance, set `CODESYS_INSTANCE_PATH`
+to the instance directory; the launcher otherwise uses `AdditionalFolders\Default`
+under the CODESYS installation.
+
+On GitHub, select **Actions → Test CODESYS headless → Run workflow**.
+The workflow also runs on pushes and pull requests that change the
+[PLCopen export](CannyIEC.xml), the CODESYS tests or the workflow itself.
+It installs CODESYS V3.5 SP22 Patch 6 on a GitHub-hosted Windows runner.
+Both local and CI runs use `--noUI` and the built-in simulator, not matiec or
+a physical PLC.
+
+The fixtures exercise byte conversion, predicates, interpolation, correlation,
+statistics, filters, timers, state machines, ring buffers, stashes, load banks
+and interface registration. The runner discovers all `test_*.st` files in
+[tests/codesys](tests/codesys). It fails if there are no fixtures, any check
+fails or the suite times out. These are behavioural tests, not a measurement
+of statement or branch coverage.
+
+Every fixture declares `failures : INT` and `finished : BOOL` in `VAR_OUTPUT`.
+The [runner](tests/codesys/run.py) calls each unfinished fixture once per
+10 ms scan. Set `finished := TRUE` when the checks are done, even if some
+have failed.
+
+The runner imports the entire library from `CannyIEC.xml`, including
+`AutoStarter` (SFC) and `FB_BINGED` (FBD). Only the test fixtures are loaded from
+Structured Text files. After updating the native CODESYS library, select the
+updated library file in the **export_plcopen** VS Code task and write the new
+export to `CannyIEC.xml`. Changes made only under `project/` or `st/` do not
+reach the simulator until the XML is refreshed.
+
+The rolling-statistics fixture covers trimming a non-extreme sample; trimming
+the oldest sample when it is the minimum can currently produce incorrect
+statistics. The `FB_BINGED` fixture allows one scan at the accepted value to
+re-arm the timer before testing the next change.
+
+## VS Code Utility Tasks
+
+Select **run tests** to run the Python utility tests without CODESYS.
+**Git: Configure performance settings** enables the filesystem monitor and
+untracked cache for the current clone.
+
+The optional UDS diagnostic tasks require `python -m pip install -r scripts\requirements.txt`
+and an authorised CAN connection. To inspect CANopen SDO writes from a
+CODESYS `.object` file without connecting to a device, run
+`python scripts\dump_sdo_writes.py path\to\device.object`.
 
 ## README Generation
 
@@ -251,20 +391,23 @@ found it skips prettification without failing the commit.
 `Major.Minor.Patch.Build`. Use `--dry-run` to preview without writing.
 
 - Major, minor and patch come from the nearest release tag on HEAD's
-  first-parent history, named `v0.1.2` or `0.1.2`.
-- Build is the number of first-parent commits since that tag: the tag itself
-  produces `0.1.2.0`, and five subsequent commits produce `0.1.2.5`.
+  first-parent history. The tag may have three or four numeric components
+  and an optional `v` prefix, for example `v0.1.2` or `v0.1.2.4`.
+- Build starts at the tag's fourth component, or zero if omitted, and
+  increases with each first-parent commit after that tag. Five commits
+  after `v0.1.2.4` produce `0.1.2.9`.
 - Other tag formats and tags on merged side branches are ignored. To begin a
   new patch cycle, explicitly create a new release tag.
 - Full history and tags are required in build checkouts; shallow history or a
   missing baseline causes an error. Branch names do not affect the version.
 - Uncommitted changes do not affect the number. Use a clean checkout for
-  releases and record the Git SHA alongside build artifacts for traceability.
+  releases and record the Git SHA alongside build artefacts for traceability.
 
 The script does not create tags. For an initial `0.1.0` baseline at the current
 commit, run `git tag v0.1.0` explicitly.
 
-Run the versioning tests with `python -m unittest discover -s scripts -p "test_*.py"`.
+Run the versioning tests with
+`python -m unittest discover -s scripts -p "test_update_version.py"`.
 
 ## GitHub Releases
 
